@@ -52,6 +52,13 @@ Any file whose name contains `SYNTHETIC` / `synthetic` was generated in code for
 
 ## Project log
 
+### 2026-11-26: Default grid step changed from 0.5° to 0.1°
+
+The old 0.5° step was coarser than the 24×40 grid's electrode spacing (~125 µm ≈ 0.46°), so it
+couldn't resolve individual phosphenes on the densest implant. 0.1° gives about 5 grid points
+per spacing for about 18 s of estimated model time on the full run (see benchmark below).
+Synthetic figures and CSV regenerated at 0.1°.
+
 ### 2026-11-26: Model timing benchmark
 
 Benchmark (`python -m src.benchmark`, 960-electrode implant, cold builds, Apple M5): estimated

@@ -60,7 +60,11 @@ DEFAULT_AXLAMBDA = 500   # um, spread ALONG the axon (axon map model only; calle
 # phosphene blur and axonal streaks. All implants share the footprint, so one range fits all.
 XRANGE = (-14, 14)
 YRANGE = (-10, 10)
-DEFAULT_STEP = 0.5       # dva between grid points: coarse, so the axon map model runs fast
+# dva between grid points. 0.1 gives about 5 grid points per electrode spacing on the densest
+# (24 x 40) implant, whose ~125 um spacing is ~0.46 dva. The old 0.5 was coarser than that
+# spacing. Benchmark (results/benchmark_timings.csv): about 18 s of model time for 15 scenes x
+# 18 conditions.
+DEFAULT_STEP = 0.1
 
 # The axon map model saves nerve-fiber geometry here so it isn't recomputed every run.
 PROJECT_ROOT = Path(__file__).resolve().parents[1]

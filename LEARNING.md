@@ -54,7 +54,7 @@ off means all three implants get the same kind of input: a number from 0 to 1 pe
 *(Helper `_print_extent` does the printing. It converts the corner positions from µm to dva
 with the same Watson map the models use.)*
 
-### `make_model(kind, implant, rho=150, axlambda=500, step=0.5, xrange=(-14, 14), yrange=(-10, 10))`
+### `make_model(kind, implant, rho=150, axlambda=500, step=0.1, xrange=(-14, 14), yrange=(-10, 10))`
 Builds the perceptual model: the rule that turns electrode activity into what someone sees.
 
 | Parameter | Meaning |
@@ -63,7 +63,7 @@ Builds the perceptual model: the rule that turns electrode activity into what so
 | `implant` | The implant from `make_implant`. The model is built for this implant only. |
 | `rho` | How wide each phosphene is, in µm on the retina. **PLACEHOLDER: confirm with mentor.** |
 | `axlambda` | How long the streaks are (spread along the axon), in µm. Axon map only. pulse2percept now calls this `lam`. **PLACEHOLDER: confirm with mentor.** |
-| `step` | Spacing of the percept's grid, in dva. 0.5 is coarse but fast. Use smaller values for final figures. |
+| `step` | Spacing of the percept's grid, in dva. Default 0.1, which gives about 5 grid points per electrode spacing on the densest implant (~0.46 dva apart). A coarser step is faster but smears fine detail. |
 | `xrange`, `yrange` | Which part of the visual field to simulate, in dva. Covers the implant plus a margin for blur and streaks. |
 
 `model.build()` does the slow setup once. The axon map's nerve-fiber geometry is cached in
