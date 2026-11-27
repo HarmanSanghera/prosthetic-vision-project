@@ -26,6 +26,7 @@ from pulse2percept.models.retina import AxonMapModel, ScoreboardModel
 from pulse2percept.stimuli import ImageStimulus
 from pulse2percept.topography.retina import Watson2014Map
 from pulse2percept.units import um
+from scipy.ndimage import gaussian_filter
 from skimage.morphology import dilation
 
 # ----------------------------------------------------------------------------------------------
@@ -256,8 +257,34 @@ def load_stimulus(path, condition, mask_path=None):
     return gray.apply(lambda img: img * mask)
 
 
-def simulate(scene_path, mask_path, implant, model, condition):
-    """Run one simulation: scene -> preprocessing -> implant -> model -> percept.
+def antialias_for_implant(stim, implant):
+    """Blur an image to the implant's electrode spacing so each electrode sees a local average.
+
+    Why: pulse2percept 0.11.0 reads the image at each electrode CENTER only (point sampling,
+    ``Implant.reshape_stim``). Thin features such as edges can fall between electrodes and
+    vanish completely. On the synthetic door, the point-sampled "edges" image drove 0% of the
+    electrodes on the 12x20 and 24x40 grids. Blurring first means every electrode responds to
+    its neighborhood, which is roughly what a camera-based implant does when it downsamples
+    video.
+
+    The blur width follows scikit-image's anti-aliasing rule, sigma = (scale - 1) / 2, where
+    scale = electrode spacing measured in image pixels (separately for rows and columns). We
+    blur the full image instead of resizing it, so the image-to-retina geometry stays exactly
+    what metrics.image_to_percept_grid assumes.
+
+    PLACEHOLDER: confirm with mentor that anti-aliased sampling is the right model of the
+    camera/processor.
+    """
+    rows, cols = implant.electrode_array.shape          # electrode grid, e.g. (6, 10)
+    h, w = stim.img_shape[:2]                           # image size in pixels
+    scale_r = (h - 1) / max(rows - 1, 1)                # pixels between electrode rows
+    scale_c = (w - 1) / max(cols - 1, 1)                # pixels between electrode columns
+    sigma = (max((scale_r - 1) / 2, 0), max((scale_c - 1) / 2, 0))
+    return stim.apply(lambda img: gaussian_filter(img, sigma=sigma, mode="nearest"))
+
+
+def simulate(scene_path, mask_path, implant, model, condition, antialias=True):
+    """Run one simulation: scene -> preprocessing -> anti-aliasing -> implant -> model -> percept.
 
     Parameters
     ----------
@@ -268,6 +295,9 @@ def simulate(scene_path, mask_path, implant, model, condition):
     model : ScoreboardModel or AxonMapModel
         From make_model(kind, implant, ...).
     condition : {"gray", "edges", "highlight"}
+    antialias : bool
+        Blur the image to the electrode spacing before sampling (see antialias_for_implant).
+        Leave True. False reproduces pulse2percept's raw point sampling, for comparison only.
 
     Returns
     -------
@@ -281,4 +311,6 @@ def simulate(scene_path, mask_path, implant, model, condition):
         raise ValueError("This model was built for a different implant. "
                          "Use make_model(kind, implant) for each implant.")
     stim = load_stimulus(scene_path, condition, mask_path=mask_path)
+    if antialias:
+        stim = antialias_for_implant(stim, implant)
     return model.predict_percept(stim)

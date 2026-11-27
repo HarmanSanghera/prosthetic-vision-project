@@ -122,6 +122,19 @@ def test_mask_aligns_with_real_percept():
     assert abs(px - mx) < 1.0 and abs(py - my) < 1.0, (px, py, mx, my)
 
 
+@pytest.mark.parametrize("level", list(IMPLANT_SHAPES))
+def test_thin_line_reaches_electrodes(level):
+    """Regression: a 2-px line must not fall between electrodes (point-sampling aliasing)."""
+    from pulse2percept.stimuli import ImageStimulus
+    from src.simulate import antialias_for_implant
+    implant = make_implant(level, verbose=False)
+    img = np.zeros((300, 540))
+    img[:, 300:302] = 1.0                      # thin vertical line
+    stim = antialias_for_implant(ImageStimulus(img), implant)
+    drive = implant._prepare_stim(stim, allow_dimensionless=True).data
+    assert np.max(drive) > 0.01
+
+
 def test_metrics_ranges(synthetic_files, low_scoreboard):
     implant, model = low_scoreboard
     scene, mask_path, mask = synthetic_files
