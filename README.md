@@ -52,6 +52,12 @@ Any file whose name contains `SYNTHETIC` / `synthetic` was generated in code for
 
 ## Project log
 
+### 2026-11-26: Model timing benchmark
+
+Benchmark (`python -m src.benchmark`, 960-electrode implant, cold builds, Apple M5): estimated
+model time for 15 scenes × 18 conditions is about 2 s at step 0.5°, 5.5 s at 0.25°, 18 s at
+0.1° and 73 s at 0.05°, excluding image loading and metrics (`results/benchmark_timings.csv`).
+
 ### 2026-11-26: Setup and pipeline skeleton
 
 **Built**

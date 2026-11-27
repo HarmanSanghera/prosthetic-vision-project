@@ -1,0 +1,9 @@
+model,implant,step,build_s,predict_s,n_grid_points
+scoreboard,high (960 el.),0.5,0.002,0.0066,2337
+axonmap,high (960 el.),0.5,0.0638,0.0077,2337
+scoreboard,high (960 el.),0.25,0.0008,0.0024,9153
+axonmap,high (960 el.),0.25,0.0733,0.0365,9153
+scoreboard,high (960 el.),0.1,0.0012,0.0084,56481
+axonmap,high (960 el.),0.1,0.1371,0.121,56481
+scoreboard,high (960 el.),0.05,0.0026,0.0279,224961
+axonmap,high (960 el.),0.05,0.3497,0.5074,224961
