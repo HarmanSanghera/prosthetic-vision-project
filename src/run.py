@@ -12,7 +12,7 @@ import pandas as pd
 from src.metrics import (DEFAULT_BAND_WIDTH_DVA, edge_band_contrast, edge_band_log,
                          feature_contrast, log_contrast, michelson_contrast, ssim_score)
 from src.simulate import (CONDITIONS, DEFAULT_AXLAMBDA, DEFAULT_RHO, DEFAULT_STEP, MASK_DIR,
-                          find_masks, load_gray, load_mask, simulate)
+                          find_masks, load_categories, load_gray, load_mask, simulate)
 
 
 def run_scene(scene_path, implants, models, conditions=CONDITIONS, mask_dir=MASK_DIR):
@@ -36,6 +36,7 @@ def run_scene(scene_path, implants, models, conditions=CONDITIONS, mask_dir=MASK
     mask_paths = find_masks(scene_path, mask_dir)
     if not mask_paths:
         raise FileNotFoundError(f"no masks found for {scene_path.name} in {mask_dir}")
+    categories = load_categories()
     shape = load_gray(scene_path).shape
     masks = {f: load_mask(p, shape=shape) for f, p in mask_paths.items()}   # checks sizes
 
@@ -50,7 +51,9 @@ def run_scene(scene_path, implants, models, conditions=CONDITIONS, mask_dir=MASK
                     scene_path, mask_paths[feature], implant, model, cond)
                 percepts[lvl, kind, cond, feature] = p
                 rows.append(dict(
-                    scene=scene_path.stem, feature=feature, implant=lvl,
+                    scene=scene_path.stem, feature=feature,
+                    category=categories.get(mask_paths[feature].stem, ""),   # "" = not listed
+                    implant=lvl,
                     n_electrodes=implant.n_electrodes, model=kind, condition=cond,
                     feature_contrast=feature_contrast(p, mask, model),
                     log_contrast=log_contrast(p, mask, model),

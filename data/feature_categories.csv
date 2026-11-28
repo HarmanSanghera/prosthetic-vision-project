@@ -1,0 +1,16 @@
+mask,category
+door_01,opening
+door_09_door,opening
+door_09_doorway,opening
+outdoor_05,edge
+outdoor_06_curb,edge
+outdoor_09_curb,edge
+outdoor_09_staircase,edge
+staircase_04,edge
+bedroom_02,obstacle
+hallway_03,obstacle
+outdoor_06_pole,obstacle
+outdoor_07_car,obstacle
+outdoor_07_pole,obstacle
+outdoor_07_trashcan,obstacle
+outdoor_08,obstacle

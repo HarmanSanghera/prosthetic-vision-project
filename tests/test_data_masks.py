@@ -66,3 +66,30 @@ def test_masks_match_scene_size(scene):
     scene_shape = imread(scene).shape[:2]
     bad = {f: imread(m).shape[:2] for f, m in masks.items() if imread(m).shape[:2] != scene_shape}
     assert not bad, f"{scene.name} is {scene_shape} (rows, cols); mismatched masks: {bad}"
+
+
+# ---- feature categories ----------------------------------------------------------------------
+
+def test_load_categories_rejects_bad_rows(tmp_path):
+    from src.simulate import load_categories
+    good = tmp_path / "ok.csv"
+    good.write_text("mask,category\nSYNTHETIC_a,opening\nSYNTHETIC_b, edge \n")
+    assert load_categories(good) == {"SYNTHETIC_a": "opening", "SYNTHETIC_b": "edge"}
+    for text in ["mask,category\nSYNTHETIC_a,window\n",                 # unknown category
+                 "mask,category\nSYNTHETIC_a,edge\nSYNTHETIC_a,edge\n",  # duplicate
+                 "name,category\nSYNTHETIC_a,edge\n"]:                   # wrong header
+        bad = tmp_path / "bad.csv"
+        bad.write_text(text)
+        with pytest.raises(ValueError):
+            load_categories(bad)
+
+
+@needs_data
+def test_every_real_mask_has_a_category_and_vice_versa():
+    from src.simulate import load_categories
+    cats = load_categories()
+    assigned, _ = assign_masks(SCENE_DIR, MASK_DIR)
+    real_masks = {m.stem for s, feats in assigned.items() if s in REAL_SCENES
+                  for m in feats.values()}
+    assert not real_masks - set(cats), f"masks missing from feature_categories.csv: {sorted(real_masks - set(cats))}"
+    assert not set(cats) - real_masks, f"rows with no mask file: {sorted(set(cats) - real_masks)}"

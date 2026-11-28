@@ -274,6 +274,31 @@ def find_masks(scene_path, mask_dir=MASK_DIR):
     return dict(sorted(assigned.get(scene_path, {}).items()))
 
 
+
+CATEGORY_CSV = PROJECT_ROOT / "data" / "feature_categories.csv"
+CATEGORIES = ("opening", "edge", "obstacle")
+
+
+def load_categories(path=CATEGORY_CSV):
+    """Read data/feature_categories.csv as {mask_stem: category}.
+
+    One row per mask file, keyed by the mask's name without ".png" (e.g. "door_01",
+    "outdoor_07_car"). To add a scene, add one row per mask. Categories must be one of
+    CATEGORIES, and each mask may appear only once.
+    """
+    import pandas as pd
+    df = pd.read_csv(path, dtype=str).apply(lambda col: col.str.strip())
+    if list(df.columns) != ["mask", "category"]:
+        raise ValueError(f"{path} must have exactly the columns: mask, category")
+    dup = df["mask"][df["mask"].duplicated()].tolist()
+    bad = df[~df["category"].isin(CATEGORIES)]
+    if dup:
+        raise ValueError(f"{path}: masks listed more than once: {dup}")
+    if len(bad):
+        raise ValueError(f"{path}: unknown categories {bad.to_dict('records')}; "
+                         f"allowed: {CATEGORIES}")
+    return dict(zip(df["mask"], df["category"]))
+
 def _img_shape(stim):
     """(rows, cols) of an ImageStimulus, dropping any color channels."""
     return tuple(stim.img_shape[:2])
