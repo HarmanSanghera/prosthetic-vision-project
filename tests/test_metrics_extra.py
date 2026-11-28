@@ -7,8 +7,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from src.metrics import (edge_band, edge_band_contrast, electrode_spacing_dva, feature_contrast,
-                         log_contrast, mask_to_percept_grid, michelson_contrast)
+from src.metrics import (DEFAULT_BAND_WIDTH_DVA, edge_band, edge_band_contrast, edge_band_log,
+                         electrode_spacing_dva, feature_contrast, log_contrast,
+                         mask_to_percept_grid, michelson_contrast)
 from src.simulate import make_implant, make_model, simulate
 
 SHAPE = (100, 180)                       # 1.8 : 1, like the implant footprint
@@ -121,3 +122,37 @@ def test_edge_band_contrast_scores_outlines(low, rect_mask):
     assert edge_band_contrast(p, rect_mask, model, band_width_dva=1.0) == pytest.approx(10.0)
     assert feature_contrast(p, rect_mask, model) < edge_band_contrast(
         p, rect_mask, model, band_width_dva=1.0)
+
+
+@pytest.fixture(scope="module")
+def high():
+    implant = make_implant("high", verbose=False)
+    return implant, make_model("scoreboard", implant)
+
+
+def test_default_band_is_fixed_width_for_all_implants(low, high, rect_mask):
+    assert DEFAULT_BAND_WIDTH_DVA == 1.0
+    b_low, _ = edge_band(rect_mask, low[1])
+    b_high, _ = edge_band(rect_mask, high[1])
+    assert np.array_equal(b_low, b_high)                  # same grid, same footprint, same band
+    assert np.array_equal(b_low, edge_band(rect_mask, low[1], band_width_dva=1.0)[0])
+
+
+def test_spacing_band_option(low, high, rect_mask):
+    s_low, _ = edge_band(rect_mask, low[1], band_width_dva="spacing")
+    s_high, _ = edge_band(rect_mask, high[1], band_width_dva="spacing")
+    assert s_low.sum() > 2 * s_high.sum()                 # Argus II spacing is ~4.5x wider
+    with pytest.raises(ValueError):
+        edge_band(rect_mask, low[1], band_width_dva="wide")
+
+
+def test_edge_band_log_symmetric(low, rect_mask):
+    _, model = low
+    band, _ = edge_band(rect_mask, model)
+    bright = fake_percept(np.where(band, 0.8, 0.4))
+    dark = fake_percept(np.where(band, 0.2, 0.4))
+    flat = fake_percept(np.full(band.shape, 0.4))
+    assert edge_band_log(bright, rect_mask, model) == pytest.approx(np.log(2))
+    assert edge_band_log(dark, rect_mask, model) == pytest.approx(np.log(2))
+    assert edge_band_log(flat, rect_mask, model) == pytest.approx(0.0)
+    assert np.isnan(edge_band_log(fake_percept(np.where(band, 0.0, 0.4)), rect_mask, model))

@@ -195,11 +195,26 @@ def electrode_spacing_dva(model):
     return float(np.median(dist[:, 1]))
 
 
-def edge_band(mask, model, band_width_dva=None):
+# Total width of the outline band, in dva, the same for every implant.
+DEFAULT_BAND_WIDTH_DVA = 1.0     # PLACEHOLDER: confirm with mentor
+
+
+def _band_width(model, band_width_dva):
+    """Resolve band_width_dva: a number (dva) or "spacing" (2 x this implant's spacing)."""
+    if isinstance(band_width_dva, str):
+        if band_width_dva != "spacing":
+            raise ValueError('band_width_dva must be a number (dva) or "spacing"')
+        return 2 * electrode_spacing_dva(model)
+    return float(band_width_dva)
+
+
+def edge_band(mask, model, band_width_dva=DEFAULT_BAND_WIDTH_DVA):
     """Boolean band around the mask's outline on the percept grid (dilate minus erode).
 
-    band_width_dva : total band width in dva. Default: 2 x this implant's electrode spacing
-        (1 spacing outward + 1 inward), so it differs between implants.
+    band_width_dva : float or "spacing"
+        Total band width in dva (half outward, half inward). Default 1.0 dva for every
+        implant (PLACEHOLDER: confirm with mentor). "spacing" uses 2 x this implant's
+        electrode spacing instead, so the band then differs between implants.
 
     Off-implant (NaN) pixels are first filled with the nearest on-implant mask value, so a
     mask that runs off the edge of the footprint is not given a fake outline along the frame.
@@ -211,16 +226,15 @@ def edge_band(mask, model, band_width_dva=None):
         return np.zeros_like(valid), valid
     _, (ri, ci) = distance_transform_edt(~valid, return_indices=True)
     filled = grid_mask[ri, ci] == 1
-    if band_width_dva is None:
-        band_width_dva = 2 * electrode_spacing_dva(model)
+    width = _band_width(model, band_width_dva)
     step = abs(float(model.spatial.grid.x[0, 1] - model.spatial.grid.x[0, 0]))
-    r = max(1, int(round(band_width_dva / 2 / step)))
+    r = max(1, int(round(width / 2 / step)))
     fp = disk(r)
     band = dilation(filled, fp) & ~erosion(filled, fp)    # disk is symmetric, odd-sized
     return band & valid, valid
 
 
-def edge_band_contrast(percept, mask, model, band_width_dva=None):
+def edge_band_contrast(percept, mask, model, band_width_dva=DEFAULT_BAND_WIDTH_DVA):
     """Mean brightness in a band around the feature's outline / mean brightness elsewhere.
 
     Like feature_contrast, but "inside" is the outline band from ``edge_band`` instead of the
@@ -232,6 +246,17 @@ def edge_band_contrast(percept, mask, model, band_width_dva=None):
     if not (m_out > 1e-12):
         return float("nan")
     return m_in / m_out
+
+
+def edge_band_log(percept, mask, model, band_width_dva=DEFAULT_BAND_WIDTH_DVA):
+    """|log(edge_band_contrast)|: 0 = outline indistinguishable; darker and brighter count the same.
+
+    NaN if the ratio is NaN or zero (log undefined).
+    """
+    r = edge_band_contrast(percept, mask, model, band_width_dva)
+    if not (r > 1e-12):
+        return float("nan")
+    return abs(float(np.log(r)))
 
 
 def ssim_score(percept, original, model, blur_sigma_dva=1.0):
