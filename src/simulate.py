@@ -199,12 +199,79 @@ def load_gray(path):
 
 
 def load_mask(mask_path, shape=None):
-    """Load a mask image as a boolean array (True = feature), optionally checking its shape."""
+    """Load a mask image as a boolean array (True = feature), optionally checking its shape.
+
+    pulse2percept's ImageStimulus converts with skimage's img_as_float32, which divides 8-bit
+    images by 255 BEFORE we threshold. So a 0/255 PNG becomes 0.0/1.0, and "> 0.5" means raw
+    value >= 128. (Checked in the installed 0.11.0 source, stimuli/base.py.)
+    """
     mask = load_gray(mask_path) > 0.5
     if shape is not None and mask.shape != tuple(shape):
         raise ValueError(f"mask {mask_path} has shape {mask.shape}, but the scene has {shape}. "
                          f"Masks must be drawn on the same-size image as the scene.")
     return mask
+
+
+# ----------------------------------------------------------------------------------------------
+# Finding masks for a scene
+# ----------------------------------------------------------------------------------------------
+
+SCENE_DIR = PROJECT_ROOT / "data" / "scenes"
+MASK_DIR = PROJECT_ROOT / "data" / "masks"
+SCENE_EXTS = (".jpg", ".jpeg", ".png")
+SINGLE_FEATURE = "main"          # "feature" label for a mask named exactly like its scene
+
+
+def list_scenes(scene_dir=SCENE_DIR):
+    """All scene images in scene_dir (sorted), ignoring files like .gitkeep."""
+    return sorted(p for p in Path(scene_dir).iterdir()
+                  if p.suffix.lower() in SCENE_EXTS and not p.name.startswith("."))
+
+
+def assign_masks(scene_dir=SCENE_DIR, mask_dir=MASK_DIR):
+    """Match every mask PNG in mask_dir to a scene in scene_dir.
+
+    Naming rules:
+      <scene>.png            -> feature "main" (single-feature scene)
+      <scene>_<feature>.png  -> feature "<feature>"
+
+    Each mask goes to the scene with the LONGEST matching name, so a scene called "door" never
+    claims "door_01_frame.png" when a scene "door_01" exists.
+
+    Returns
+    -------
+    assigned : dict  {scene_path: {feature: mask_path}}   (every scene appears, maybe empty)
+    orphans  : list  mask paths that match no scene
+    """
+    scenes = list_scenes(scene_dir)
+    assigned = {s: {} for s in scenes}
+    orphans = []
+    for m in sorted(Path(mask_dir).glob("*.png")):
+        best, feature = None, None
+        for s in scenes:
+            if m.stem == s.stem:
+                cand = SINGLE_FEATURE
+            elif m.stem.startswith(s.stem + "_"):
+                cand = m.stem[len(s.stem) + 1:]
+            else:
+                continue
+            if best is None or len(s.stem) > len(best.stem):
+                best, feature = s, cand
+        if best is None:
+            orphans.append(m)
+        else:
+            assigned[best][feature] = m
+    return assigned, orphans
+
+
+def find_masks(scene_path, mask_dir=MASK_DIR):
+    """Every mask for one scene, as {feature: mask_path} (sorted by feature name).
+
+    Uses the scene's own folder to resolve name clashes (see ``assign_masks``).
+    """
+    scene_path = Path(scene_path)
+    assigned, _ = assign_masks(scene_path.parent, mask_dir)
+    return dict(sorted(assigned.get(scene_path, {}).items()))
 
 
 def _img_shape(stim):
