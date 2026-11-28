@@ -32,3 +32,6 @@ axons.pickle
 
 # --- Claude Code personal settings ---
 .claude/settings.local.json
+
+# --- Personal study notes (kept locally, not in the repo) ---
+LEARNING.md
