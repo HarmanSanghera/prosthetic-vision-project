@@ -52,6 +52,14 @@ Any file whose name contains `SYNTHETIC` / `synthetic` was generated in code for
 
 ## Project log
 
+### 2026-11-27: Metrics declared, pipeline check on all 10 scenes
+
+Primary and secondary metrics are declared in `METRICS.md` (before the full run). The edge band
+is now a fixed 1.0 dva (placeholder). `python -m src.check_all` ran every scene through all
+18 conditions as a pipeline check (`results/CHECK_*`, not committed, not findings): no
+crashes or NaN values. Two masks cover more than half the footprint (door_01, staircase_04).
+`python -m src.check_ssim_blur` tests how the SSIM reference blur changes the implant order.
+
 ### 2026-11-26: Default grid step changed from 0.5° to 0.1°
 
 The old 0.5° step was coarser than the 24×40 grid's electrode spacing (~125 µm ≈ 0.46°), so it
