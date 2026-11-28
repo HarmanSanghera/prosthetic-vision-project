@@ -29,8 +29,10 @@ import warnings
 
 import numpy as np
 from pulse2percept.units import um
-from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
+from scipy.spatial import cKDTree
 from skimage.metrics import structural_similarity
+from skimage.morphology import dilation, disk, erosion
 
 from src.simulate import load_gray
 
@@ -134,6 +136,102 @@ def feature_contrast(percept, mask, model):
     if mean_out <= 1e-12:
         return float("nan")
     return mean_in / mean_out
+
+
+
+# ----------------------------------------------------------------------------------------------
+# Extra contrast measures (added alongside feature_contrast, which is unchanged)
+# ----------------------------------------------------------------------------------------------
+
+def _region_means(percept, inside, outside, name):
+    """Mean brightness of the percept frame over two boolean regions, or (nan, nan)."""
+    frame = _frame(percept)
+    if not inside.any() or not outside.any():
+        warnings.warn(f"{name}: a region covers no percept pixels; returning NaN")
+        return float("nan"), float("nan")
+    return float(frame[inside].mean()), float(frame[outside].mean())
+
+
+def _filled_regions(mask, model):
+    grid_mask = mask_to_percept_grid(mask, model)
+    return grid_mask == 1, grid_mask == 0          # NaN (off-implant) is neither
+
+
+def log_contrast(percept, mask, model):
+    """|log(mean inside / mean outside)|, using the same pixels as feature_contrast.
+
+    0 = feature indistinguishable from its surroundings. Darker and brighter features count
+    the same: a ratio of 0.5 and a ratio of 2 both give log(2) = 0.69.
+    NaN if either mean is (near-)zero, where the log is undefined.
+    """
+    m_in, m_out = _region_means(percept, *_filled_regions(mask, model), "log_contrast")
+    if not (m_in > 1e-12 and m_out > 1e-12):
+        return float("nan")
+    return abs(float(np.log(m_in / m_out)))
+
+
+def michelson_contrast(percept, mask, model):
+    """|inside - outside| / (inside + outside), same pixels as feature_contrast.
+
+    Bounded in [0, 1]: 0 = no difference, 1 = one of the two regions is completely dark.
+    NaN if both means are (near-)zero.
+    """
+    m_in, m_out = _region_means(percept, *_filled_regions(mask, model), "michelson_contrast")
+    if not (m_in + m_out > 1e-12):
+        return float("nan")
+    return abs(m_in - m_out) / (m_in + m_out)
+
+
+def electrode_spacing_dva(model):
+    """Typical center-to-center electrode spacing of the model's implant, in dva.
+
+    Electrode centers are converted to degrees with the model's own retinotopic map
+    (``model.spatial.visual_field_map``), then we take the median nearest-neighbor distance.
+    """
+    xyz = model.implant.electrode_array.coordinates(um)
+    xd, yd = model.spatial.visual_field_map.ret_to_dva(xyz[:, 0], xyz[:, 1])
+    pts = np.column_stack([np.ravel(xd), np.ravel(yd)])
+    dist, _ = cKDTree(pts).query(pts, k=2)
+    return float(np.median(dist[:, 1]))
+
+
+def edge_band(mask, model, band_width_dva=None):
+    """Boolean band around the mask's outline on the percept grid (dilate minus erode).
+
+    band_width_dva : total band width in dva. Default: 2 x this implant's electrode spacing
+        (1 spacing outward + 1 inward), so it differs between implants.
+
+    Off-implant (NaN) pixels are first filled with the nearest on-implant mask value, so a
+    mask that runs off the edge of the footprint is not given a fake outline along the frame.
+    Returns (band, valid): valid marks the on-implant pixels.
+    """
+    grid_mask = mask_to_percept_grid(mask, model)
+    valid = ~np.isnan(grid_mask)
+    if not valid.any():
+        return np.zeros_like(valid), valid
+    _, (ri, ci) = distance_transform_edt(~valid, return_indices=True)
+    filled = grid_mask[ri, ci] == 1
+    if band_width_dva is None:
+        band_width_dva = 2 * electrode_spacing_dva(model)
+    step = abs(float(model.spatial.grid.x[0, 1] - model.spatial.grid.x[0, 0]))
+    r = max(1, int(round(band_width_dva / 2 / step)))
+    fp = disk(r)
+    band = dilation(filled, fp) & ~erosion(filled, fp)    # disk is symmetric, odd-sized
+    return band & valid, valid
+
+
+def edge_band_contrast(percept, mask, model, band_width_dva=None):
+    """Mean brightness in a band around the feature's outline / mean brightness elsewhere.
+
+    Like feature_contrast, but "inside" is the outline band from ``edge_band`` instead of the
+    filled mask, and "outside" is every other on-implant pixel (including the feature's
+    interior). Scores edges where they are. NaN if undefined.
+    """
+    band, valid = edge_band(mask, model, band_width_dva)
+    m_in, m_out = _region_means(percept, band, valid & ~band, "edge_band_contrast")
+    if not (m_out > 1e-12):
+        return float("nan")
+    return m_in / m_out
 
 
 def ssim_score(percept, original, model, blur_sigma_dva=1.0):

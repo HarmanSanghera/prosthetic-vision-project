@@ -9,7 +9,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.metrics import feature_contrast, ssim_score
+from src.metrics import (edge_band_contrast, feature_contrast, log_contrast,
+                         michelson_contrast, ssim_score)
 from src.simulate import (CONDITIONS, DEFAULT_AXLAMBDA, DEFAULT_RHO, DEFAULT_STEP, MASK_DIR,
                           find_masks, load_gray, load_mask, simulate)
 
@@ -52,6 +53,9 @@ def run_scene(scene_path, implants, models, conditions=CONDITIONS, mask_dir=MASK
                     scene=scene_path.stem, feature=feature, implant=lvl,
                     n_electrodes=implant.n_electrodes, model=kind, condition=cond,
                     feature_contrast=feature_contrast(p, mask, model),
+                    log_contrast=log_contrast(p, mask, model),
+                    michelson=michelson_contrast(p, mask, model),
+                    edge_band_contrast=edge_band_contrast(p, mask, model),
                     ssim=ssim_score(p, scene_path, model),
                     rho_um=DEFAULT_RHO,
                     axlambda_um=DEFAULT_AXLAMBDA if kind == "axonmap" else np.nan,
