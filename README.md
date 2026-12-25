@@ -39,11 +39,13 @@ jupyter notebook notebooks/
 
 ```
 data/
-  scenes/     input images: 60 Open Images photos (openings, stairs, curbs/crossings, landmarks)
+  scenes/     input images: 120 Open Images photos, 30 per group (openings, stairs,
+              curbs/crossings, landmarks), in two batches of 60
   masks/      binary masks marking the feature in each scene (same filename as the scene)
   reference_conditions/  gray/edges/highlight versions shipped with the photos, for checking
               only (the pipeline makes its own)
-  photo_credits.csv      author, license and source page for every photo
+  photo_credits.csv      author, license and source page for every photo, plus batch,
+                         lighting, weather and how its mask was made
   practice_v1/           scenes, masks and categories from the practice run
   excluded/              masks and scenes removed from the analysis (kept, not deleted)
 notebooks/    exploration and analysis notebooks
@@ -57,6 +59,11 @@ Any file whose name contains `SYNTHETIC` / `synthetic` was generated in code for
 
 ## Runs
 
+- **Run v3 (120 photos):** set up, not yet run. One command runs every step (run, sweep,
+  baseline, survival, figures) and writes `results/*_v3.csv` and `results/figures_v3/`:
+  `python -m src.pipeline` (finished steps are skipped, so rerunning it after an
+  interruption picks up where it stopped; `--force` redoes everything). Frozen earlier runs
+  (`results/run_v2/`, `results/practice_run_v1/`, any `*_v2` file) are never written to.
 - **Run v2 (60 photos):** results and summary in [`RESULTS_v2.md`](RESULTS_v2.md), data in
   [`results/run_v2/`](results/run_v2/), on the `run-v2` branch.
 - **Practice run:** the code and 10 practice scenes are tagged `practice-run-v1`; its
@@ -126,6 +133,6 @@ pulse2percept gallery, credited inline.
 
 ## Photo credits
 
-The 60 photos in `data/scenes/` come from [Open Images V7](https://storage.googleapis.com/openimages/web/index.html)
+The 120 photos in `data/scenes/` come from [Open Images V7](https://storage.googleapis.com/openimages/web/index.html)
 and are licensed CC BY 2.0. Each photo's author, Flickr page and image ID are listed in
 [`data/photo_credits.csv`](data/photo_credits.csv).

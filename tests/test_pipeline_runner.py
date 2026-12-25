@@ -1,0 +1,108 @@
+"""src/pipeline.py end to end on one tiny SYNTHETIC scene (made here, in a temp folder).
+
+The grid is shrunk to one implant, one rho and one lambda so this runs in seconds. It checks
+step order, timing output, skipping finished steps, --force, and stopping on a failure.
+Nothing here writes into the project's results/ folder.
+"""
+import numpy as np
+import pandas as pd
+import pytest
+from skimage.io import imsave
+
+from src import pipeline
+from src.pipeline import Config, PipelineError, run_pipeline
+
+STEPS = ["run", "sweep", "baseline", "survival", "figures"]
+
+
+@pytest.fixture
+def tiny(tmp_path, monkeypatch):
+    import src.simulate
+    scene_dir, mask_dir, results = tmp_path / "scenes", tmp_path / "masks", tmp_path / "results"
+    scene_dir.mkdir(); mask_dir.mkdir(); results.mkdir()
+    img = np.full((60, 100), 40, np.uint8)
+    img[15:45, 40:60] = 200                                  # a bright "doorway"
+    mask = np.zeros((60, 100), np.uint8)
+    mask[15:45, 40:60] = 255
+    name = "SYNTHETIC_pipeline_door"
+    imsave(scene_dir / f"{name}.png", img, check_contrast=False)
+    imsave(mask_dir / f"{name}.png", mask, check_contrast=False)
+    cats = tmp_path / "categories.csv"
+    cats.write_text(f"mask,category\n{name},opening\n")
+    credits = tmp_path / "credits.csv"
+    credits.write_text(f"batch,group,photo,lighting,weather,mask_source\n"
+                       f"9,openings,{name},day,clear,synthetic test mask\n")
+    monkeypatch.setattr(src.simulate, "CATEGORY_CSV", cats)
+    monkeypatch.setattr(src.simulate, "CREDITS_CSV", credits)
+    return Config(results=results, tag="synthetic_test", scene_dir=scene_dir,
+                  mask_dir=mask_dir, levels=("low",), rhos=(150,), lambdas=(250,),
+                  scenes=(name,))
+
+
+def _status(report):
+    return [(name, status) for name, status, _ in report]
+
+
+def test_pipeline_runs_all_steps_then_skips_then_forces(tiny):
+    lines = []
+    report = run_pipeline(tiny, out=lines.append)
+    assert _status(report) == [(s, "ran") for s in STEPS]
+    assert lines[0] == "[1/5] run: running ..."
+    assert any(l.startswith("[5/5] figures: done in ") for l in lines)
+    for key, path in tiny.paths.items():
+        assert path.exists(), key
+        assert "synthetic" in path.name
+    assert len(list(tiny.paths["figures"].glob("*.png"))) == 5
+    run = pd.read_csv(tiny.paths["survival_run"])
+    assert set(run.scene) == {"SYNTHETIC_pipeline_door"} and len(run) == 2 * 3   # 2 models x 3 conds
+    assert run[["batch", "lighting", "weather"]].iloc[0].astype(str).tolist() == ["9", "day", "clear"]
+    assert not list(tiny.results.glob(".*partial*"))         # no leftover temp files
+
+    again = run_pipeline(tiny, out=lambda _: None)            # everything done: all skipped
+    assert _status(again) == [(s, "skipped") for s in STEPS]
+
+    forced = run_pipeline(tiny, force=True, out=lambda _: None)
+    assert _status(forced) == [(s, "ran") for s in STEPS]
+
+
+def test_pipeline_resumes_after_interruption(tiny):
+    run_pipeline(tiny, out=lambda _: None)
+    tiny.paths["baseline"].unlink()                           # as if stopped during baseline
+    report = run_pipeline(tiny, out=lambda _: None)
+    # run and sweep are kept; baseline reruns, and so does everything after it
+    assert _status(report) == [("run", "skipped"), ("sweep", "skipped"), ("baseline", "ran"),
+                               ("survival", "ran"), ("figures", "ran")]
+
+
+def test_pipeline_stops_with_a_clear_message(tiny, monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("baseline exploded")
+    monkeypatch.setattr(pipeline, "run_baseline", boom)
+    lines = []
+    with pytest.raises(PipelineError) as err:
+        run_pipeline(tiny, out=lines.append)
+    assert err.value.step == "baseline"
+    assert any("[3/5] baseline: FAILED" in l and "baseline exploded" in l for l in lines)
+    assert tiny.paths["run"].exists() and tiny.paths["sweep"].exists()   # earlier steps kept
+    assert not tiny.paths["survival_run"].exists()                       # later steps not run
+
+
+def test_main_exits_nonzero_on_failure(monkeypatch):
+    def fail(**k):
+        raise PipelineError("run", RuntimeError("x"))
+    monkeypatch.setattr(pipeline, "run_pipeline", fail)
+    with pytest.raises(SystemExit) as e:
+        pipeline.main([])
+    assert e.value.code == 1
+
+
+def test_pipeline_refuses_frozen_v2_names_before_running(tmp_path, monkeypatch):
+    def must_not_run(*a, **k):
+        raise AssertionError("a step ran")
+    monkeypatch.setattr(pipeline, "run_all", must_not_run)
+    lines = []
+    with pytest.raises(PipelineError) as err:
+        run_pipeline(Config(results=tmp_path, tag="v2"), out=lines.append)
+    assert err.value.step == "setup" and isinstance(err.value.cause, ValueError)
+    assert lines[0].startswith("not starting: refusing to write")
+    assert not list(tmp_path.iterdir())
