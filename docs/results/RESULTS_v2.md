@@ -10,7 +10,7 @@ photo started with, landmarks lose the most and curbs & crossings the least with
 input, while edge-detected input mainly hurts curbs & crossings, which have little edge
 contrast to begin with.
 
-![Headline: share of contrast kept by group, gray vs edge input](results/run_v2/figures_v2/fig0_headline.png)
+![Headline: share of contrast kept by group, gray vs edge input](../../results/run_v2/figures_v2/fig0_headline.png)
 
 *How to read it: each dot is the median share of a photo's contrast that survives (1 = all
 kept, dotted line); lines are 95% intervals. Curbs & crossings keep about all of it with gray
@@ -71,17 +71,17 @@ flowchart LR
 
 ## Figures
 
-![Fig 4](results/run_v2/figures_v2/fig4_survival_by_group.png)
+![Fig 4](../../results/run_v2/figures_v2/fig4_survival_by_group.png)
 
 *Fig 4. Survival for every implant and both models; read across to see the implant effect.
 In both gray panels, curbs & crossings are on top and landmarks at the bottom at every implant.*
 
-![Fig 1](results/run_v2/figures_v2/fig1_log_contrast_by_group_implant.png)
+![Fig 1](../../results/run_v2/figures_v2/fig1_log_contrast_by_group_implant.png)
 
 *Fig 1. Contrast left in the percept, before comparing with the input. Curbs & crossings
 sit lowest with edge input (0.06–0.12) in both models.*
 
-![Fig 3](results/run_v2/figures_v2/fig3_group_ranking_across_sweep.png)
+![Fig 3](../../results/run_v2/figures_v2/fig3_group_ranking_across_sweep.png)
 
 *Fig 3. Each dot is one of the 12 rho/lambda settings. Groups stay apart with edge input;
 with gray input, openings and landmarks spread widely as rho changes.*
@@ -115,4 +115,4 @@ python -m src.baseline && python -m src.survival
 python -m src.figures_v2 --data results --out results/figures_v2
 ```
 
-All numbers come from the CSVs in [`results/run_v2/`](results/run_v2/).
+All numbers come from the CSVs in [`results/run_v2/`](../../results/run_v2/).

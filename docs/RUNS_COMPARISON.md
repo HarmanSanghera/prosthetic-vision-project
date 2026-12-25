@@ -13,7 +13,7 @@ edge contrast, and "edge input hurts curbs most" stopped being true. The lesson 
 run: with 15–30 photos per group, which photos are picked can move a result as much as what
 the feature is.
 
-![Fig 6: run v2 vs run v3](results/run_v3/figures_v3/fig6_runs_compared.png)
+![Fig 6: run v2 vs run v3](../results/run_v3/figures_v3/fig6_runs_compared.png)
 
 *How to read it: (A) contrast left in the percept as phosphenes widen; the two runs fall
 almost together. (B, C) Each group has two rows: upper = run v2 (hollow), lower = run v3
@@ -37,7 +37,7 @@ curbs jump from 0.48 to 0.80.*
 | Rows | 270 (15 masks × 18) | main 1,080, sweep 6,480 | main 2,160, sweep 12,960 |
 | Run time | not recorded | sweep about 1 hour | about 2.5 hours for all steps |
 | Code changes going in | pipeline, metrics, all-scene check, SSIM blur check | new groups, Open Images photos, rho/lambda sweep, mask fixes, baseline and survival | one-command pipeline that resumes after a stop, frozen-run guards, batch/lighting/weather columns, lighting/weather analysis (fig 5), comparison figure (fig 6) |
-| Where the results are | tag `practice-run-v1`; [`results/practice_run_v1/`](results/practice_run_v1/) | tag `run-v2-60photos`, branch `run-v2`; [`results/run_v2/`](results/run_v2/), [RESULTS_v2.md](RESULTS_v2.md) | branch `run-v3` (tag `run-v3-120photos` not yet made); [`results/run_v3/`](results/run_v3/), [RESULTS_v3.md](RESULTS_v3.md) |
+| Where the results are | tag `practice-run-v1`; [`results/practice_run_v1/`](../results/practice_run_v1/) | tag `run-v2-60photos`, branch `run-v2`; [`results/run_v2/`](../results/run_v2/), [RESULTS_v2.md](results/RESULTS_v2.md) | branch `run-v3` (tag `run-v3-120photos` not yet made); [`results/run_v3/`](../results/run_v3/), [RESULTS_v3.md](results/RESULTS_v3.md) |
 
 What stayed the same between v2 and v3: implants, models, preprocessing, metrics, the rho/lambda
 grid and every placeholder. For the 60 photos the two runs share, every main-run and sweep
@@ -160,6 +160,6 @@ python -m src.figures_compare     # fig 6 from the committed v2 and v3 CSVs
                                   #  in results/run_v3/ is frozen)
 ```
 
-All numbers come from the committed CSVs in [`results/run_v2/`](results/run_v2/),
-[`results/run_v3/`](results/run_v3/) and [`results/practice_run_v1/`](results/practice_run_v1/),
-and from [RESULTS_v2.md](RESULTS_v2.md) and [RESULTS_v3.md](RESULTS_v3.md).
+All numbers come from the committed CSVs in [`results/run_v2/`](../results/run_v2/),
+[`results/run_v3/`](../results/run_v3/) and [`results/practice_run_v1/`](../results/practice_run_v1/),
+and from [RESULTS_v2.md](results/RESULTS_v2.md) and [RESULTS_v3.md](results/RESULTS_v3.md).

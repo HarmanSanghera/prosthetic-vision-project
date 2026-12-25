@@ -12,7 +12,7 @@ new curb photos start with much more edge contrast than the first 15. Curbs stil
 with the least edge contrast in the percept. Run v3 also records lighting and weather. Night
 photos seem to keep more of their contrast, but only because they start with very little.
 
-![Headline: share of contrast kept by group, gray vs edge input](results/run_v3/figures_v3/fig0_headline.png)
+![Headline: share of contrast kept by group, gray vs edge input](../../results/run_v3/figures_v3/fig0_headline.png)
 
 *How to read it: each dot is the median share of a photo's contrast that survives (1 = all
 kept, dotted line); lines are 95% intervals. With gray input, landmarks keep the least (0.69)
@@ -21,7 +21,7 @@ and stairs the most (0.86). With edge input the four groups are close (0.78–0.
 
 For a side-by-side comparison with the practice run and run v2, a
 "held / weaker / no longer holds / new" table for each finding and the run v4 checklist, see
-[RUNS_COMPARISON.md](RUNS_COMPARISON.md) (fig 6).
+[RUNS_COMPARISON.md](../RUNS_COMPARISON.md) (fig 6).
 
 ## What changed from v2
 
@@ -68,7 +68,7 @@ For a side-by-side comparison with the practice run and run v2, a
 
 ## New: lighting and weather
 
-![Fig 5](results/run_v3/figures_v3/fig5_survival_by_lighting_weather.png)
+![Fig 5](../../results/run_v3/figures_v3/fig5_survival_by_lighting_weather.png)
 
 *Fig 5. Share of contrast kept by lighting (top) and weather (bottom), axon map, 240
 electrodes. n = number of photos; hollow dots have fewer than 10.*
@@ -106,7 +106,7 @@ photos of each group are in each cell:
 - **Weather shows no clear pattern.** All intervals overlap. Sunny photos have the lowest
   gray survival (0.68), but the interval (0.44–0.83) overlaps most other weather types.
 
-Full table (both models, all implants): [`results/run_v3/SURVIVAL_by_lighting_weather_v3.csv`](results/run_v3/SURVIVAL_by_lighting_weather_v3.csv).
+Full table (both models, all implants): [`results/run_v3/SURVIVAL_by_lighting_weather_v3.csv`](../../results/run_v3/SURVIVAL_by_lighting_weather_v3.csv).
 
 ## Survival at each rho and lambda
 
@@ -114,7 +114,7 @@ The headline numbers use one placeholder setting (rho = 150 µm, lambda = 500 µ
 already holds survival at 3 rho × 3 lambda values, so fig 7 shows it for every pair. No
 simulation was rerun.
 
-![Fig 7](results/run_v3_by_rho/fig7_survival_by_rho.png)
+![Fig 7](../../results/run_v3_by_rho/fig7_survival_by_rho.png)
 
 *Fig 7. Survival vs rho, one line per group; gray input left, edge input right; one row per
 lambda. Axon map, 240 electrodes, 30 photos per point. A photo's input contrast does not
@@ -153,7 +153,7 @@ lambda values in brackets):
   0.69. Which group "keeps the most" with gray input depends on rho.
 
 Table (all models, implants and settings):
-[`results/run_v3_by_rho/survival_by_rho.csv`](results/run_v3_by_rho/survival_by_rho.csv);
+[`results/run_v3_by_rho/survival_by_rho.csv`](../../results/run_v3_by_rho/survival_by_rho.csv);
 script `src/survival_by_rho.py`.
 
 ## What these results could mean
@@ -214,22 +214,22 @@ suggest where to look next. They do not show what an implant user would see.
 
 ## Figures
 
-![Fig 4](results/run_v3/figures_v3/fig4_survival_by_group.png)
+![Fig 4](../../results/run_v3/figures_v3/fig4_survival_by_group.png)
 
 *Fig 4. Survival for every implant and both models. With gray input, landmarks are lowest or
 near-lowest at 240 and 960 electrodes; at 60 electrodes, openings and landmarks are both low.
 With edge input, the groups overlap more than in v2.*
 
-![Fig 1](results/run_v3/figures_v3/fig1_log_contrast_by_group_implant.png)
+![Fig 1](../../results/run_v3/figures_v3/fig1_log_contrast_by_group_implant.png)
 
 *Fig 1. Contrast left in the percept, before comparing with the input. With edge input,
 curbs & crossings still sit lowest.*
 
-![Fig 2](results/run_v3/figures_v3/fig2_rho_lambda_effect.png)
+![Fig 2](../../results/run_v3/figures_v3/fig2_rho_lambda_effect.png)
 
 *Fig 2. Effect of rho and lambda (medium implant, gray + edges pooled).*
 
-![Fig 3](results/run_v3/figures_v3/fig3_group_ranking_across_sweep.png)
+![Fig 3](../../results/run_v3/figures_v3/fig3_group_ranking_across_sweep.png)
 
 *Fig 3. Each dot is one of the 12 rho/lambda settings (medium implant).*
 
@@ -277,4 +277,4 @@ simulation of image contrast only; it has not been tested with implant users.
 python -m src.pipeline    # run, sweep, baseline, survival, figures 0-4, lighting/weather + fig 5 (~2.5 h)
 ```
 
-All numbers come from the CSVs in [`results/run_v3/`](results/run_v3/).
+All numbers come from the CSVs in [`results/run_v3/`](../../results/run_v3/).

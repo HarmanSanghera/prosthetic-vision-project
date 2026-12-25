@@ -1,5 +1,9 @@
 # Decisions log: run v3 follow-up (overnight, 2026-12-25)
 
+*Note (added later on 2026-12-25): the pages named below were moved on `main` — RESULTS_v2/v3
+to `docs/results/`, RELEASE_NOTES_v2/v3 to `docs/releases/`, RUNS_COMPARISON.md to `docs/`.
+The names below are as they were when each decision was made.*
+
 Decisions made while working without check-ins. Each one lists the options, what I picked
 and why, judged against the research question (which settings keep navigation features
 detectable) and the conventions in METRICS.md, RESULTS_v2.md and RESULTS_v3.md.

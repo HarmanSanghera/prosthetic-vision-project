@@ -29,11 +29,16 @@ Every run has its own branch (`run-v1-practice`, `run-v2`, `run-v3`), and each f
 one too (`run-v4`, `run-v5` and so on).
 
 How the three runs compare, what held and what changed, and the run v4 checklist:
-[`RUNS_COMPARISON.md`](RUNS_COMPARISON.md).
+[`RUNS_COMPARISON.md`](docs/RUNS_COMPARISON.md).
 
 **Code:** `main` now holds the run v3 code. Runs v2 and v3 are frozen (their results folders
 and `*_v2` / `*_v3` files are never overwritten); the next run, `python -m src.pipeline`,
 writes run v4 (`results/*_v4.csv`, `results/figures_v4/`).
+
+**Where things go:** each run's data and figures are in `results/run_vN/`, its write-up in
+[`docs/results/`](docs/results/) (`RESULTS_vN.md`) and its release notes in
+[`docs/releases/`](docs/releases/) (`RELEASE_NOTES_vN.md`); see [`docs/`](docs/) and
+[`results/`](results/) for an index of each folder.
 
 ## Key findings so far
 
@@ -65,7 +70,7 @@ model, 240 electrodes, rho = 150 µm, lambda = 500 µm; lines are 95% intervals.
 
 Full results, methods and figures:
 [`RESULTS_v3.md`](https://github.com/HarmanSanghera/prosthetic-vision-project/blob/run-v3-120photos/RESULTS_v3.md);
-what held and what changed from run to run: [`RUNS_COMPARISON.md`](RUNS_COMPARISON.md).
+what held and what changed from run to run: [`RUNS_COMPARISON.md`](docs/RUNS_COMPARISON.md).
 
 ## Limitations
 
@@ -107,24 +112,12 @@ Current as of run v3:
 
 ## Future goals
 
-Run v4, following the checklist in [`RUNS_COMPARISON.md`](RUNS_COMPARISON.md):
-
-- Settle rho and lambda with my mentor before the run.
-- One mask method for all groups (or each method across every group), with an independent
-  review of each mask; record each curb photo's subtype.
-- Balance lighting and weather across groups and add photos where groups are small (dusk,
-  night, indoor, fog, rain).
-- Check whether rankings stay the same on random halves of the photos, and decide the findings
-  and how to judge them before the run.
-- Report survival together with the contrast left in the percept.
-- Test frame size and mask size, and try a newer model (`BiphasicAxonMapModel`) as a check.
-
-Beyond run v4:
-
-- Read on what implantees need ("Aligning visual prosthetic development with implantee
-  needs", 2024) and on last-mile navigation.
-- Later: a VR study with sighted participants, then work with implant users.
-- A written-up project.
+- **Run v4:** follow the checklist in [`docs/RUNS_COMPARISON.md`](docs/RUNS_COMPARISON.md)
+  (settled rho/lambda, one mask method, balanced lighting and weather, a newer model as a check).
+- **Background reading:** what implantees need ("Aligning visual prosthetic development with
+  implantee needs", 2024) and last-mile navigation.
+- **Later:** a VR study with sighted participants, then work with implant users, and a
+  written-up project.
 
 ## Setup
 
@@ -170,7 +163,7 @@ Tag and release [`run-v3-120photos`](https://github.com/HarmanSanghera/prostheti
 merged into `main`. The full run finished in about 2.5 hours. Wider phosphenes still cost
 contrast and landmarks still keep the least with gray input, but the v2 curb findings
 weakened or reversed with the new photos. Added survival by lighting and weather (fig 5), a
-run comparison (fig 6, [`RUNS_COMPARISON.md`](RUNS_COMPARISON.md)) and survival at every
+run comparison (fig 6, [`RUNS_COMPARISON.md`](docs/RUNS_COMPARISON.md)) and survival at every
 rho/lambda (fig 7). Run v3 is frozen; the next run is v4. See
 [`RESULTS_v3.md`](https://github.com/HarmanSanghera/prosthetic-vision-project/blob/run-v3-120photos/RESULTS_v3.md).
 
@@ -191,61 +184,8 @@ Images boxes and outlines. Added a rho/lambda sweep (3 × 3), an input-image bas
 survival (percept ÷ input). Placeholder settings throughout; see
 [`RESULTS_v2.md`](https://github.com/HarmanSanghera/prosthetic-vision-project/blob/run-v2/RESULTS_v2.md).
 
-### 2026-11-27: Practice run
-
-Tag [`practice-run-v1`](https://github.com/HarmanSanghera/prosthetic-vision-project/tree/practice-run-v1).
-10 practice photos and 15 masks run through the pipeline as a check, not for findings.
-Details in the entries below.
-
-### 2026-11-27: Metrics declared, pipeline check on all 10 scenes
-
-Primary and secondary metrics are declared in `METRICS.md` (before the full run). The edge band
-is now a fixed 1.0 dva (placeholder). `python -m src.check_all` ran every scene through all
-18 conditions as a pipeline check (`results/CHECK_*`, not committed, not findings): no
-crashes or NaN values. Two masks cover more than half the footprint (door_01, staircase_04).
-`python -m src.check_ssim_blur` tests how the SSIM reference blur changes the implant order.
-
-### 2026-11-26: Default grid step changed from 0.5° to 0.1°
-
-The old 0.5° step was coarser than the 24×40 grid's electrode spacing (~125 µm ≈ 0.46°), so it
-couldn't resolve individual phosphenes on the densest implant. 0.1° gives about 5 grid points
-per spacing for about 18 s of estimated model time on the full run (see benchmark below).
-Synthetic figures and CSV regenerated at 0.1°.
-
-### 2026-11-26: Model timing benchmark
-
-Benchmark (`python -m src.benchmark`, 960-electrode implant, cold builds, Apple M5): estimated
-model time for 15 scenes × 18 conditions is about 2 s at step 0.5°, 5.5 s at 0.25°, 18 s at
-0.1° and 73 s at 0.05°, excluding image loading and metrics (`results/benchmark_timings.csv`).
-
-### 2026-11-26: Setup and pipeline skeleton
-
-**Built**
-- Python 3.12 environment with pulse2percept 0.11.0 (pinned in `requirements.txt`).
-- `notebooks/00_gallery_examples.ipynb`: three pulse2percept gallery examples (ImageStimulus,
-  AxonMapModel, custom electrode array), adapted from v0.10.0 to the 0.11.0 API.
-- `src/simulate.py`: three implants with the same footprint (Argus II 6×10; 12×20 and 24×40
-  custom grids covering 5.175 × 2.875 mm ≈ ±9.5 × ±5.3 dva), Scoreboard and AxonMap models,
-  three preprocessing conditions (gray / edges / highlight), and anti-aliasing to the
-  electrode spacing before sampling.
-- `src/metrics.py`: `feature_contrast` and `ssim_score`. Masks are mapped onto the percept
-  grid through the model's own retinal coordinates.
-- `tests/`: 17 pytest checks, including a mask-alignment cross-check against pulse2percept's
-  own output.
-- `notebooks/01_explore.ipynb`: 3 × 2 × 3 run on a **synthetic** door scene only. Outputs are
-  in `results/SYNTHETIC_*`. These are pipeline checks, not findings.
-
-**Placeholders / open questions for mentor**
-- `rho = 150 µm`, `axlambda = 500 µm`: illustrative gallery values, not patient-fitted.
-  `rho` is larger than the 24×40 grid's spacing (about 125 µm), which pulse2percept flags.
-- SSIM reference blur `blur_sigma_dva = 1.0`.
-- Anti-aliasing before sampling (without it, thin edges vanished on the denser grids).
-- Scoring `edges` with a filled mask vs. a boundary-band mask.
-- `highlight` uses the ground-truth mask, so it is an upper bound, not a realistic condition.
-
-**Next**
-- Photograph real doorways, curb edges and steps (crop to 9 : 5 ≈ 1.8 : 1 to match the
-  implant footprint); draw a same-size binary mask for each.
+Earlier entries (practice run, metrics, grid step, benchmark, first setup):
+[`docs/PROJECT_LOG.md`](docs/PROJECT_LOG.md).
 
 ## Acknowledgments
 

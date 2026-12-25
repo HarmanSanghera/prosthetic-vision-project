@@ -9,7 +9,7 @@ Writes: results/runs_compared/fig6_runs_compared.png (by default). The published
         results/run_v3/figures_v3/fig6_runs_compared.png, made before run v3 was frozen;
         results/run_v3/ is now refused (src/outputs.py).
 
-Panels (same settings as the findings in RESULTS_v2.md / RESULTS_v3.md):
+Panels (same settings as the findings in docs/results/RESULTS_v2.md and RESULTS_v3.md):
   A  median log contrast vs rho: scoreboard model, 240 electrodes, gray + edges pooled
   B  median survival per group, gray input: axon map, 240 electrodes, 95% interval
   C  the same for edge input
