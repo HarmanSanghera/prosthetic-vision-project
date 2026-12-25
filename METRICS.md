@@ -52,7 +52,7 @@ the implant's electrode footprint are counted.
 |---|---|---|
 | `band_width_dva` | 1.0 dva (total width, half inside / half outside the outline) | `edge_band_*` |
 | `blur_sigma_dva` | 1.0 dva | `ssim` |
-| `rho`, `axlambda` | swept: `rho` 144–437 µm, `axlambda` 500–1420 µm (range from Beyeler et al. 2019; see mentor answers below) | all (model parameters) |
+| `rho`, `axlambda` | swept: `rho` 150, 300, 450 µm and `axlambda` 250, 750, 1500 µm, chosen to bracket the Beyeler et al. 2019 fitted range (`rho` 144–437 µm, `axlambda` 500–1420 µm); see `src/sweep.py` and mentor answers below | all (model parameters) |
 
 `band_width_dva="spacing"` (2 × each implant's electrode spacing) is available for comparison
 but is not the declared setting.

@@ -276,14 +276,17 @@ def find_masks(scene_path, mask_dir=MASK_DIR):
 
 
 CATEGORY_CSV = PROJECT_ROOT / "data" / "feature_categories.csv"
-CATEGORIES = ("opening", "edge", "obstacle")
+# Mentor answers 2026-12-24 (METRICS.md): obstacles left the main analysis (canes handle
+# them). "landmark" = buses, trains and sign panels, scored with the same metrics; no landmark
+# masks exist yet. Excluded masks and scenes are kept in data/excluded/.
+CATEGORIES = ("opening", "curb_crossing", "stairs", "landmark")
 
 
 def load_categories(path=CATEGORY_CSV):
     """Read data/feature_categories.csv as {mask_stem: category}.
 
-    One row per mask file, keyed by the mask's name without ".png" (e.g. "door_01",
-    "outdoor_07_car"). To add a scene, add one row per mask. Categories must be one of
+    One row per mask file, keyed by the mask's name without ".png" (e.g. "outdoor_05",
+    "outdoor_09_curb"). To add a scene, add one row per mask. Categories must be one of
     CATEGORIES, and each mask may appear only once.
     """
     import pandas as pd

@@ -73,11 +73,15 @@ def test_masks_match_scene_size(scene):
 def test_load_categories_rejects_bad_rows(tmp_path):
     from src.simulate import load_categories
     good = tmp_path / "ok.csv"
-    good.write_text("mask,category\nSYNTHETIC_a,opening\nSYNTHETIC_b, edge \n")
-    assert load_categories(good) == {"SYNTHETIC_a": "opening", "SYNTHETIC_b": "edge"}
+    good.write_text("mask,category\nSYNTHETIC_a,opening\nSYNTHETIC_b, curb_crossing \n"
+                    "SYNTHETIC_c,stairs\nSYNTHETIC_d,landmark\n")
+    assert load_categories(good) == {"SYNTHETIC_a": "opening", "SYNTHETIC_b": "curb_crossing",
+                                     "SYNTHETIC_c": "stairs", "SYNTHETIC_d": "landmark"}
     for text in ["mask,category\nSYNTHETIC_a,window\n",                 # unknown category
-                 "mask,category\nSYNTHETIC_a,edge\nSYNTHETIC_a,edge\n",  # duplicate
-                 "name,category\nSYNTHETIC_a,edge\n"]:                   # wrong header
+                 "mask,category\nSYNTHETIC_a,obstacle\n",               # dropped 2026-12-24
+                 "mask,category\nSYNTHETIC_a,edge\n",                   # renamed 2026-12-24
+                 "mask,category\nSYNTHETIC_a,stairs\nSYNTHETIC_a,stairs\n",  # duplicate
+                 "name,category\nSYNTHETIC_a,stairs\n"]:                # wrong header
         bad = tmp_path / "bad.csv"
         bad.write_text(text)
         with pytest.raises(ValueError):

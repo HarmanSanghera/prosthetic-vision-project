@@ -16,7 +16,7 @@ from src.simulate import (CONDITIONS, PROJECT_ROOT, SCENE_DIR, find_masks, make_
 BLURS = (0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0)      # dva; 0.5, 1 and 2 are the ones asked for
 
 
-def main(stem="outdoor_07"):
+def main(stem="outdoor_06"):   # outdoor_07 moved to data/excluded/ on 2026-12-24
     warnings.simplefilter("ignore", UserWarning)
     scene = SCENE_DIR / f"{stem}.png"
     any_mask = next(iter(find_masks(scene).values()))   # only "highlight" uses a mask
