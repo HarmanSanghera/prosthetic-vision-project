@@ -38,3 +38,6 @@ LEARNING.md
 
 # --- Personal meeting-prep guide (kept locally) ---
 MEETING_PREP.html
+
+# --- Reference conditions shipped with the photos (checking only; the pipeline makes its own) ---
+data/reference_conditions/

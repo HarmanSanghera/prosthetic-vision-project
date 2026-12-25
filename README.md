@@ -39,8 +39,13 @@ jupyter notebook notebooks/
 
 ```
 data/
-  scenes/     input images (photos of doorways, curbs, steps)
+  scenes/     input images: 60 Open Images photos (openings, stairs, curbs/crossings, landmarks)
   masks/      binary masks marking the feature in each scene (same filename as the scene)
+  reference_conditions/  gray/edges/highlight versions shipped with the photos, for checking
+              only (the pipeline makes its own)
+  photo_credits.csv      author, license and source page for every photo
+  practice_v1/           scenes, masks and categories from the practice run
+  excluded/              masks and scenes removed from the analysis (kept, not deleted)
 notebooks/    exploration and analysis notebooks
 src/          reusable pipeline code (simulation + metrics)
 tests/        pytest checks for src/
@@ -111,3 +116,9 @@ pulse2percept gallery, credited inline.
 > M. Beyeler, G. M. Boynton, I. Fine, A. Rokem (2017). pulse2percept: A Python-based
 > simulation framework for bionic vision. *Proceedings of the 16th Python in Science
 > Conference (SciPy)*, pp. 81–88. doi:[10.25080/shinma-7f4c6e7-00c](https://doi.org/10.25080/shinma-7f4c6e7-00c)
+
+## Photo credits
+
+The 60 photos in `data/scenes/` come from [Open Images V7](https://storage.googleapis.com/openimages/web/index.html)
+and are licensed CC BY 2.0. Each photo's author, Flickr page and image ID are listed in
+[`data/photo_credits.csv`](data/photo_credits.csv).

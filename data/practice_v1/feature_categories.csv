@@ -1,0 +1,7 @@
+mask,category
+door_09_door,opening
+door_09_doorway,opening
+outdoor_05,curb_crossing
+outdoor_06_curb,curb_crossing
+outdoor_09_curb,curb_crossing
+outdoor_09_staircase,stairs
