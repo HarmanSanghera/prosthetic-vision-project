@@ -90,3 +90,17 @@ shows how to remake the v3 figures elsewhere (`--tag v3 --data results/run_v3 --
 **D16. Tests updated** for the new tag (`tests/test_outputs.py`, `tests/test_sweep.py`), plus new
 tests: run_v3 folder/files/folders refused, every v4 output allowed and every v3 output
 refused, pipeline refuses tags v2 and v3 before running, default config is v4.
+
+## Task 4: tests and run v2 integrity check
+
+**D17. What "unchanged" is measured against.** Options: the commit that first saved run v2
+(90bf689), the `run-v2` branch, or the state before tonight's work (0578196). Checked all three:
+- vs `run-v2` branch: `results/run_v2/` identical.
+- vs 0578196: `results/run_v2/`, `RESULTS_v2.md`, `RELEASE_NOTES_v2.md` and
+  `results/practice_run_v1/` identical; all 11 run v2 files have the same git blob hashes, and
+  the files on disk match them.
+- vs 90bf689: differs only by the earlier commit cc95809 (before tonight), which added
+  `fig0_headline.png` and polished RESULTS_v2.md. Nothing tonight touched them.
+
+pytest: 343 passed (3 warnings, all pre-existing library warnings).
+Task 4 changes no code, so its commit only records this check.
