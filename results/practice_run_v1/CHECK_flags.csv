@@ -1,0 +1,3 @@
+scene,feature,implant,model,condition,metric,value,rule
+door_01,main,medium,scoreboard,-,mask_footprint_fraction,0.5057004452708324,outside 0.5%-50%
+staircase_04,main,medium,scoreboard,-,mask_footprint_fraction,0.6076234280961003,outside 0.5%-50%

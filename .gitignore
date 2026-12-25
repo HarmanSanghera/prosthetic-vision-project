@@ -41,3 +41,6 @@ MEETING_PREP.html
 
 # --- Reference conditions shipped with the photos (checking only; the pipeline makes its own) ---
 data/reference_conditions/
+
+# --- Mentor notes from the practice run (private, never committed) ---
+results/practice_run_v1/mentor_summary.pdf

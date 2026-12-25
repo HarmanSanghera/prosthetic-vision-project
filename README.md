@@ -59,7 +59,8 @@ Any file whose name contains `SYNTHETIC` / `synthetic` was generated in code for
 
 - **Run v2 (60 photos):** results and summary in [`RESULTS_v2.md`](RESULTS_v2.md), data in
   [`results/run_v2/`](results/run_v2/), on the `run-v2` branch.
-- **Practice run:** the code and 10 practice scenes are tagged `practice-run-v1`.
+- **Practice run:** the code and 10 practice scenes are tagged `practice-run-v1`; its
+  pipeline-check results are in [`results/practice_run_v1/`](results/practice_run_v1/).
 
 ## Project log
 

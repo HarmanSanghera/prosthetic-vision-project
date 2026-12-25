@@ -1,114 +1,118 @@
-# Run v2: 60 photos, rho/lambda sweep, input baseline
+# What survives? Run v2: 60 photos
 
-**Status: exploratory.** Model parameters, metric settings and mask methods are still being
-reviewed with my mentor; the numbers below are not final findings. Every number here comes
-from the CSVs in [`results/run_v2/`](results/run_v2/).
+**Status:** exploratory. The model parameters and methods are still under review with my
+mentor, so these numbers are not final findings.
 
-## What this run did
+**Summary.** I simulated how 60 photos of doorways, curbs, stairs and landmarks would look
+through a retinal implant and measured how much of each navigation feature's contrast is still there. Wider
+phosphenes (larger rho) cost contrast for every group. Measured against the contrast each
+photo started with, landmarks lose the most and curbs & crossings the least with plain gray
+input, while edge-detected input mainly hurts curbs & crossings, which have little edge
+contrast to begin with.
 
-- **Photos:** 60 photos from Open Images V7 (CC BY 2.0, credits in
-  [`data/photo_credits.csv`](data/photo_credits.csv)), 15 in each of four groups:
-  openings, curbs & crossings, stairs, landmarks. Each photo has one mask covering 0.7–42%
-  of the frame. Masks come from three sources: 30 drawn by Claude, 18 Open Images boxes,
-  10 Open Images outlines, 2 outlines finished by Claude.
-- **Simulation:** 3 implants (60, 240, 960 electrodes, same footprint), 2 models
-  (scoreboard, axon map), 3 inputs (gray, edges, highlight).
-  - Main run: rho = 150 µm, lambda = 500 µm (placeholders) → `RUN_v2.csv`, 1,080 rows.
-  - Sweep: rho 150, 300, 450 µm × lambda 250, 750, 1500 µm (scoreboard ignores lambda) →
-    `SWEEP_rho_lambda_v2.csv`, 6,480 rows.
-- **Baseline:** the same contrast metrics measured on the input image *before* simulation
-  (`BASELINE_v2.csv`, 180 rows), so that **survival = percept contrast / input contrast**.
-  1 means all of the input's contrast is still there.
+![Headline: share of contrast kept by group, gray vs edge input](results/run_v2/figures_v2/fig0_headline.png)
 
-The main metric is `log_contrast` = |log(mean inside the mask / mean outside)|, which treats
-darker and brighter features the same. "highlight" (everything but the feature blacked out)
-is an idealized upper bound and is left out of the comparisons below.
+*How to read it: each dot is the median share of a photo's contrast that survives (1 = all
+kept, dotted line); lines are 95% intervals. Curbs & crossings keep about all of it with gray
+input (1.04) but under half with edge input (0.48, wide interval).*
 
-## What it found
+## Key findings
 
-![Fig 1](results/run_v2/figures_v2/fig1_log_contrast_by_group_implant.png)
+- **Wider phosphenes lower contrast (solid).** Median contrast falls from 0.26 to 0.17 as rho
+  grows from 150 to 450 µm (scoreboard model, 240 electrodes).
+- **With gray input, landmarks keep the least and curbs & crossings the most (solid
+  ordering).** That order holds in 36 of 36 sweep settings, although in most single
+  settings the 95% intervals overlap.
+- **With edge input, curbs & crossings look worst, but mostly because the edge image gives
+  them little to start with (tendency).** Their input contrast is 0.12, against 0.34–0.46
+  for the other groups; they keep 0.48 of it, with an interval of 0.29–1.15.
+- **More electrodes help a little (tendency).** Going from 60 to 960 electrodes raises
+  contrast for 68% of photos.
 
-**Fig 1, contrast left in the percept.** With the edges input, curbs & crossings have the
-least contrast left (group medians 0.06–0.12, against 0.19–0.39 for the other groups).
-With the gray input the four groups overlap (medians 0.19–0.37).
+## Pipeline
 
-**More electrodes help a little.** Going from 60 to 960 electrodes raises `log_contrast`
-for 65–72% of photos, by a median of 14–20% (gray and edges).
+```mermaid
+flowchart LR
+    A[Photo + mask] --> B[Gray]
+    A --> C[Edges]
+    A --> D[Highlight<br/>upper bound]
+    B & C & D --> E[Implant<br/>60 / 240 / 960 electrodes]
+    E --> F[Model<br/>scoreboard / axon map]
+    F --> G[Simulated percept]
+    G --> H[Contrast metrics]
+    B & C --> I[Same metrics on<br/>the input image]
+    H --> J[Survival =<br/>percept / input]
+    I --> J
+```
 
-![Fig 3](results/run_v2/figures_v2/fig3_group_ranking_across_sweep.png)
+## Methods at a glance
 
-**Fig 3, rho and lambda.** Wider phosphenes (larger rho) lower contrast: at the medium
-implant the median `log_contrast` falls from 0.26 to 0.17 as rho goes from 150 to 450 µm
-(scoreboard). Larger lambda lowers it a little more for the axon map. Edge contrast barely
-changes (medians 0.15–0.17). Across all 36 sweep settings, curbs & crossings rank last with
-the edges input in 36 of 36, and stairs rank first in 34 of 36.
+| | |
+|---|---|
+| Photos | 60 from Open Images V7 (CC BY 2.0), one mask each, 0.7–42% of the frame |
+| Groups | Openings, Curbs & crossings, Stairs, Landmarks (15 each) |
+| Implants | 60, 240, 960 electrodes, same footprint |
+| Models | Scoreboard; axon map |
+| Conditions | Gray, Edges, Highlight (idealized upper bound, left out of comparisons) |
+| rho / lambda | Main run 150 / 500 µm (placeholders); sweep rho 150, 300, 450 × lambda 250, 750, 1500 µm |
+| Metrics | log contrast inside vs outside the mask; edge-band contrast; survival = percept ÷ input |
+
+## Practice run vs Run v2
+
+| | Practice run ([`practice-run-v1`](https://github.com/HarmanSanghera/prosthetic-vision-project/tree/practice-run-v1)) | Run v2 |
+|---|---|---|
+| Scenes | 10 practice photos, 15 masks | 60 Open Images photos, 60 masks |
+| Groups | opening, edge, obstacle | openings, curbs & crossings, stairs, landmarks |
+| Masks over half the footprint | 2 (door_01, staircase_04) | 0 |
+| rho / lambda | 150 / 500 µm only | plus a 3 × 3 sweep |
+| Median contrast, axon map, 240 el. (gray / edges) | 0.27 / 0.32 | 0.24 / 0.21 |
+| Photos with more contrast at 960 than 60 el. | 72% | 68% |
+| Baseline and survival | no | yes |
+
+## Figures
 
 ![Fig 4](results/run_v2/figures_v2/fig4_survival_by_group.png)
 
-**Fig 4, survival (percept / input).** The baseline changes the picture:
+*Fig 4. Survival for every implant and both models; read across to see the implant effect.
+In both gray panels, curbs & crossings are on top and landmarks at the bottom at every implant.*
 
-- **Curbs & crossings start with little contrast in the edges input** (baseline median 0.12,
-  against 0.34–0.46 for the other groups). Much of their low percept score is already in
-  the input.
-- **With the gray input, curbs & crossings keep about all of their contrast** (survival
-  0.95–1.15) and **landmarks lose the most** (0.47–0.69). That order holds in all 36 sweep
-  settings (curbs first 36/36, landmarks last 36/36).
-- **With the edges input, curbs & crossings are no longer clearly worst.** With the axon map
-  model they keep about half (0.47–0.53), the lowest median at every implant, but their 95%
-  intervals overlap the other groups'. In the sweep they rank last in 27 of 36 settings.
-  Stairs rank first in 33 of 36.
+![Fig 1](results/run_v2/figures_v2/fig1_log_contrast_by_group_implant.png)
 
-## What's solid and what's uncertain
+*Fig 1. Contrast left in the percept, before comparing with the input. Curbs & crossings
+sit lowest with edge input (0.06–0.12) in both models.*
 
-**Fairly solid**
-- The data checks: every photo present, no missing metric values, expected row counts.
-- Larger rho lowers whole-feature contrast.
-- With the gray input, landmarks keep the least of their contrast and curbs & crossings the
-  most, in every sweep setting.
+![Fig 3](results/run_v2/figures_v2/fig3_group_ranking_across_sweep.png)
 
-**Uncertain**
-- Only 15 photos per group; most group differences have overlapping 95% intervals.
-- **Mask source is mixed up with group:** all 15 curb masks were drawn by Claude and 10 of
-  15 landmark masks are Open Images outlines, so mask method and group can't be separated.
-- **Survival can exceed 1:** 28–29% of rows for `log_contrast` and 39–46% for edge contrast.
-  In the edges input, 36% of curb rows switch between darker and brighter than their
-  surroundings (column `direction_flipped`); the log metrics hide that.
-- Very small baselines inflate survival (largest 29.4, landmarks_17, baseline 0.008), so
-  medians are used throughout.
-- One curb photo (curbs_crossings_16) is an outlier in the gray input (`log_contrast`
-  1.17–1.35, against curb group medians of 0.27–0.37): its thin mask lies in deep shadow
-  with bright sky outside it.
-- rho/lambda in the main run, the 1.0 dva edge band, the SSIM blur and the anti-aliasing
-  step are placeholders.
-- "Survival" compares the percept with the input image only; it says nothing yet about
-  what a person would actually see.
+*Fig 3. Each dot is one of the 12 rho/lambda settings. Groups stay apart with edge input;
+with gray input, openings and landmarks spread widely as rho changes.*
 
-## What changed from the practice run
+## What this means for someone with an implant
 
-The practice run's code and data are tagged
-[`practice-run-v1`](https://github.com/HarmanSanghera/prosthetic-vision-project/tree/practice-run-v1).
-Its results were a pipeline check and were not committed.
+If these patterns hold up, the best way to process the camera image may depend on what the
+person is looking for: edge enhancement kept stairs well but did little for curbs, while
+landmarks lost the most contrast with plain gray input and wide phosphenes. This is a
+simulation of image contrast only; it has not been tested with implant users.
 
-| | Practice run | Run v2 |
-|---|---|---|
-| Scenes | 10 practice scenes, 15 masks | 60 Open Images photos, 15 per group, one mask each |
-| Groups | opening, edge, obstacle | openings, curbs & crossings, stairs, landmarks (obstacles dropped) |
-| rho / lambda | fixed placeholders | main run at placeholders plus a 3 × 3 sweep |
-| Baseline | none (contrast left only) | input-image baseline and survival |
+## Limitations
 
-## How to rerun
+- 15 photos per group; most group differences have overlapping intervals.
+- Mask method is mixed up with group (all 15 curb masks were drawn by Claude).
+- Survival can exceed 1 (28–29% of rows), and in edge input 36% of curb rows switch between
+  darker and brighter than their surroundings.
+- rho/lambda, edge-band width and anti-aliasing are placeholders.
+
+## Next run
+
+- Double the photos to 30 per group.
+- Use rho/lambda settled with my mentor.
+- Check masks: same method across groups and an independent review of each mask.
+
+## Reproduce
 
 ```bash
-git checkout run-v2
-source .venv/bin/activate
-pip install -r requirements.txt
-pytest                      # all tests should pass
-python -m src.run           # results/RUN_v2.csv
-python -m src.sweep         # results/SWEEP_rho_lambda_v2.csv (about 1 hour)
-python -m src.baseline      # results/BASELINE_v2.csv
-python -m src.survival      # results/SURVIVAL_*_v2.csv and figures_v2/fig4
+python -m src.run && python -m src.sweep        # sweep takes about 1 hour
+python -m src.baseline && python -m src.survival
+python -m src.figures_v2 --data results --out results/figures_v2
 ```
 
-The scripts write to `results/`; the copies in `results/run_v2/` were made by hand from
-those outputs. Figures 1–3 were made with a one-off plotting script that is not yet in the
-repository.
+All numbers come from the CSVs in [`results/run_v2/`](results/run_v2/).
