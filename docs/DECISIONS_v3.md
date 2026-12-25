@@ -145,3 +145,17 @@ framing, not a change to existing data.
 
 **D25. Links.** README Runs section (top line) and RESULTS_v3.md (just above "What changed from
 v2") both link RUNS_COMPARISON.md.
+
+## Task 7: docs/beyeler_v3_prep.md
+
+**D26. Kept local.** Added `docs/beyeler_v3_prep.md` to `.gitignore` (confirmed with
+`git check-ignore`); only the `.gitignore` change is committed.
+
+**D27. Which 3 figures.** Options considered: fig 0 (v3 headline), fig 2 (rho effect),
+fig 4 (all implants), fig 5 (lighting/weather), fig 6 (v2 vs v3). Picked fig 6 (it holds the
+rho effect *and* the curb reversal, the two points most worth discussing), fig 0 (the
+current headline), and fig 5 (it leads into the survival-as-a-ratio and sample-size
+questions). Fig 2 is left out because fig 6A shows the same rho trend for both runs.
+
+**D28. Questions** focus on decisions only the mentor can make (parameters, the main measure,
+mask method, sample size, model choice), not on things I can check myself.
