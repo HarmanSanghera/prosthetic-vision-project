@@ -159,3 +159,14 @@ questions). Fig 2 is left out because fig 6A shows the same rho trend for both r
 
 **D28. Questions** focus on decisions only the mentor can make (parameters, the main measure,
 mask method, sample size, model choice), not on things I can check myself.
+
+## Task 8: RELEASE_NOTES_v3.md
+
+**D29. Links.** Like the v2 notes, images and pages link to the tag
+(`run-v3-120photos`) on GitHub rather than to a branch, so the release keeps showing these
+files even if the branch moves on. They will only work once the tag is pushed (not done).
+
+**D30. Content.** Same layout as RELEASE_NOTES_v2.md (status, summary, headline figure, key
+findings, one more figure, links). The findings are labelled held / weaker / no longer holds /
+new, matching RUNS_COMPARISON.md, and fig 6 replaces fig 4 as the second figure because the
+release's main news is what changed from v2. Not published.
