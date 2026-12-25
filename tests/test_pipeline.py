@@ -143,3 +143,34 @@ def test_metrics_ranges(synthetic_files, low_scoreboard):
     assert np.isfinite(c) and c > 0
     s = ssim_score(percept, scene, model)
     assert -1 <= s <= 1
+
+
+def test_run_scene_records_model_parameters(tmp_path):
+    """rho_um / axlambda_um must be the values each model was built with, not the defaults.
+
+    Uses rho=300 and lam=900 (neither is a default) so a regression to DEFAULT_RHO or
+    DEFAULT_AXLAMBDA would fail. Synthetic scene; not a result.
+    """
+    from src.run import run_scene
+    scene_dir, mask_dir = tmp_path / "scenes", tmp_path / "masks"
+    scene_dir.mkdir()
+    mask_dir.mkdir()
+    scene = np.full((60, 100), 0.2)
+    mask = np.zeros((60, 100), dtype=bool)
+    mask[10:30, 40:60] = True                  # under half the image, so "outside" exists
+    scene[mask] = 0.9
+    imsave(scene_dir / "SYNTHETIC_params.png", (scene * 255).astype(np.uint8),
+           check_contrast=False)
+    imsave(mask_dir / "SYNTHETIC_params.png", (mask * 255).astype(np.uint8),
+           check_contrast=False)
+
+    implant = make_implant("low", verbose=False)
+    models = {("low", "scoreboard"): make_model("scoreboard", implant, rho=300),
+              ("low", "axonmap"): make_model("axonmap", implant, rho=300, axlambda=900)}
+    df, _, _ = run_scene(scene_dir / "SYNTHETIC_params.png", {"low": implant}, models,
+                         conditions=("gray",), mask_dir=mask_dir)
+
+    assert len(df) == 2
+    assert (df["rho_um"] == 300).all()
+    assert (df.loc[df.model == "axonmap", "axlambda_um"] == 900).all()
+    assert df.loc[df.model == "scoreboard", "axlambda_um"].isna().all()

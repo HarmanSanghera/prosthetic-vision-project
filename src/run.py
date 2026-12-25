@@ -11,8 +11,8 @@ import pandas as pd
 
 from src.metrics import (DEFAULT_BAND_WIDTH_DVA, edge_band_contrast, edge_band_log,
                          feature_contrast, log_contrast, michelson_contrast, ssim_score)
-from src.simulate import (CONDITIONS, DEFAULT_AXLAMBDA, DEFAULT_RHO, DEFAULT_STEP, MASK_DIR,
-                          find_masks, load_categories, load_gray, load_mask, simulate)
+from src.simulate import (CONDITIONS, DEFAULT_STEP, MASK_DIR, find_masks, load_categories,
+                          load_gray, load_mask, simulate)
 
 
 def run_scene(scene_path, implants, models, conditions=CONDITIONS, mask_dir=MASK_DIR):
@@ -61,7 +61,10 @@ def run_scene(scene_path, implants, models, conditions=CONDITIONS, mask_dir=MASK
                     edge_band_contrast=edge_band_contrast(p, mask, model),
                     edge_band_log=edge_band_log(p, mask, model),
                     ssim=ssim_score(p, scene_path, model),
-                    rho_um=DEFAULT_RHO,
-                    axlambda_um=DEFAULT_AXLAMBDA if kind == "axonmap" else np.nan,
+                    # Read from the model itself so a rho/lambda sweep records the values
+                    # each model was built with. In pulse2percept 0.11 they live on
+                    # model.spatial, and axlambda is called `lam` (axon map only).
+                    rho_um=float(model.spatial.rho),
+                    axlambda_um=float(model.spatial.lam) if kind == "axonmap" else np.nan,
                     step_dva=DEFAULT_STEP, band_width_dva=DEFAULT_BAND_WIDTH_DVA))
     return pd.DataFrame(rows), percepts, masks
