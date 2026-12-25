@@ -170,3 +170,12 @@ files even if the branch moves on. They will only work once the tag is pushed (n
 findings, one more figure, links). The findings are labelled held / weaker / no longer holds /
 new, matching RUNS_COMPARISON.md, and fig 6 replaces fig 4 as the second figure because the
 release's main news is what changed from v2. Not published.
+
+## Task 9: final check
+
+Full pytest after the last commit: **343 passed** (3 warnings, all from libraries and present
+before tonight). `data/`, `results/run_v2/`, `results/practice_run_v1/`, RESULTS_v2.md and
+RELEASE_NOTES_v2.md have no changes since 0578196. Nothing pushed, tagged or released.
+
+**D31. Not pushed, despite the standing "push each step" habit**, because tonight's brief said
+not to push, tag or release.
