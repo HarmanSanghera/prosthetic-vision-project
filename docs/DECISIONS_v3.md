@@ -46,3 +46,23 @@ every v3 CSV and figure byte-identical (md5 before/after).
 
 **D8.** README and RESULTS_v3.md "Reproduce" now say one command does everything, instead of
 listing `python -m src.lighting_weather` separately.
+
+## Task 6 (figure part, done before task 3): fig 6
+
+**D9. Order.** Options: (a) make fig 6 before task 3 freezes `results/run_v3/`; (b) freeze first
+and write fig 6 somewhere else (e.g. `results/figures_compare/`); (c) add an exception to the
+freeze rule for fig 6. Picked (a), the order the brief suggested: the figure belongs next to the
+other run-v3 figures, and (c) would weaken the freeze. The rest of task 6 (the
+RUNS_COMPARISON.md page) is committed later, after task 3.
+
+**D10. What fig 6 shows.** Options: re-plot every v2/v3 figure side by side, or one compact
+figure of the numbers the findings rest on. Picked the compact one: (A) median contrast vs rho
+(scoreboard, 240 el., gray + edges pooled; the "wider phosphenes" finding), (B, C) each group's
+survival with gray and edge input (axon map, 240 el.; the same setting as fig 0, which the
+group findings quote). Runs are told apart by fill and line style (v2 hollow/dashed, v3
+filled/solid), not only colour; group colours and markers match figs 0-4.
+
+**D11. Source of fig 6's numbers.** Only the committed CSVs in `results/run_v2/` (read only)
+and `results/run_v3/`. All plotted values match RESULTS_v2.md and RESULTS_v3.md (e.g. curbs,
+edge input: 0.48 in v2, 0.80 in v3). Script `src/figures_compare.py`, tests
+`tests/test_figures_compare.py` (including that it refuses to write into run_v2).
