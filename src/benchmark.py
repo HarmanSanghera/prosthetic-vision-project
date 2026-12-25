@@ -17,6 +17,7 @@ import warnings
 
 import pandas as pd
 
+from src.outputs import save_csv
 from src.simulate import (AXON_CACHE, DEFAULT_AXLAMBDA, DEFAULT_RHO, PROJECT_ROOT, XRANGE,
                           YRANGE, antialias_for_implant, load_stimulus, make_implant)
 from pulse2percept.models.retina import AxonMapModel, ScoreboardModel
@@ -58,7 +59,7 @@ def main():
                              predict_s=round(predict_s, 4), n_grid_points=n))
             print(f"{kind:10s} step={step:<5} points={n:>7}  "
                   f"build={build_s:8.3f} s  predict={predict_s:8.3f} s", flush=True)
-    pd.DataFrame(rows).to_csv(OUT, index=False)
+    save_csv(pd.DataFrame(rows), OUT)       # refuses frozen runs (src/outputs.py)
     print("saved", OUT.relative_to(PROJECT_ROOT))
 
 

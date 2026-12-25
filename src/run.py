@@ -1,9 +1,16 @@
 """Run every implant x model x condition for one scene, once per feature mask.
 
+Run from the project root:   python -m src.run
+That runs every real scene in data/scenes (SYNTHETIC files skipped) and writes
+results/RUN_<tag>.csv (tag from src/outputs.py, currently v4). Frozen earlier runs
+(results/run_v2/, results/run_v3/, results/practice_run_v1/, any *_v2 or *_v3 file) are
+never written to.
+
 One row per (implant, model, condition, feature). "gray" and "edges" don't use the mask, so
 their percepts are computed once and scored against each feature's mask. "highlight" is
 re-simulated for each feature, because its input is the scene multiplied by that mask.
 """
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -11,8 +18,14 @@ import pandas as pd
 
 from src.metrics import (DEFAULT_BAND_WIDTH_DVA, edge_band_contrast, edge_band_log,
                          feature_contrast, log_contrast, michelson_contrast, ssim_score)
-from src.simulate import (CONDITIONS, DEFAULT_AXLAMBDA, DEFAULT_RHO, DEFAULT_STEP, MASK_DIR,
-                          find_masks, load_categories, load_gray, load_mask, simulate)
+from src.simulate import (CONDITIONS, MASK_DIR, SCENE_DIR, find_masks,
+                          list_real_scenes, load_categories, load_gray, load_mask,
+                          load_photo_info, make_implant, make_model, photo_info_for, simulate)
+from src.outputs import PROTECTED, output_paths, save_csv  # noqa: F401 (PROTECTED re-exported)
+
+IMPLANT_LEVELS = ("low", "medium", "high")
+MODEL_KINDS = ("scoreboard", "axonmap")
+OUT = output_paths()["run"]
 
 
 def run_scene(scene_path, implants, models, conditions=CONDITIONS, mask_dir=MASK_DIR):
@@ -37,6 +50,7 @@ def run_scene(scene_path, implants, models, conditions=CONDITIONS, mask_dir=MASK
     if not mask_paths:
         raise FileNotFoundError(f"no masks found for {scene_path.name} in {mask_dir}")
     categories = load_categories()
+    photo_info = load_photo_info()          # mask_source, batch, lighting, weather
     shape = load_gray(scene_path).shape
     masks = {f: load_mask(p, shape=shape) for f, p in mask_paths.items()}   # checks sizes
 
@@ -53,6 +67,7 @@ def run_scene(scene_path, implants, models, conditions=CONDITIONS, mask_dir=MASK
                 rows.append(dict(
                     scene=scene_path.stem, feature=feature,
                     category=categories.get(mask_paths[feature].stem, ""),   # "" = not listed
+                    **photo_info_for(photo_info, mask_paths[feature].stem),  # "" = not listed
                     implant=lvl,
                     n_electrodes=implant.n_electrodes, model=kind, condition=cond,
                     feature_contrast=feature_contrast(p, mask, model),
@@ -61,7 +76,45 @@ def run_scene(scene_path, implants, models, conditions=CONDITIONS, mask_dir=MASK
                     edge_band_contrast=edge_band_contrast(p, mask, model),
                     edge_band_log=edge_band_log(p, mask, model),
                     ssim=ssim_score(p, scene_path, model),
-                    rho_um=DEFAULT_RHO,
-                    axlambda_um=DEFAULT_AXLAMBDA if kind == "axonmap" else np.nan,
-                    step_dva=DEFAULT_STEP, band_width_dva=DEFAULT_BAND_WIDTH_DVA))
+                    # Read from the model itself so a rho/lambda sweep records the values
+                    # each model was built with. In pulse2percept 0.11 they live on
+                    # model.spatial, and axlambda is called `lam` (axon map only).
+                    rho_um=float(model.spatial.rho),
+                    axlambda_um=float(model.spatial.lam) if kind == "axonmap" else np.nan,
+                    step_dva=float(model.spatial.step),          # also on model.spatial
+                    band_width_dva=DEFAULT_BAND_WIDTH_DVA))
     return pd.DataFrame(rows), percepts, masks
+
+
+def run_all(scenes=None, levels=IMPLANT_LEVELS, kinds=MODEL_KINDS, conditions=CONDITIONS,
+            scene_dir=SCENE_DIR, mask_dir=MASK_DIR):
+    """run_scene for every scene (default: every real scene in scene_dir), default models.
+
+    Returns one DataFrame; nothing is saved here.
+    """
+    scenes = list_real_scenes(scene_dir) if scenes is None else [Path(s) for s in scenes]
+    if not scenes:
+        raise FileNotFoundError(f"no real scenes in {scene_dir}")
+    implants = {lvl: make_implant(lvl, verbose=False) for lvl in levels}
+    models = {(lvl, k): make_model(k, implants[lvl]) for lvl in levels for k in kinds}
+    frames = []
+    for i, scene in enumerate(scenes, 1):
+        df, _, _ = run_scene(scene, implants, models, conditions=conditions, mask_dir=mask_dir)
+        frames.append(df)
+        print(f"[{i}/{len(scenes)}] {scene.name}  rows={len(df)}", flush=True)
+    return pd.concat(frames, ignore_index=True)
+
+
+def save_results(df, out):
+    """Save df to out as CSV (atomically), refusing frozen runs (see src/outputs.py)."""
+    out = save_csv(df, out)
+    print("saved", out, f"({len(df)} rows)")
+
+
+def main():
+    warnings.simplefilter("ignore", UserWarning)   # rho wider than electrode spacing, expected
+    save_results(run_all(), OUT)
+
+
+if __name__ == "__main__":
+    main()

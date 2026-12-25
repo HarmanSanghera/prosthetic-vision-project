@@ -10,14 +10,18 @@ import warnings
 import pandas as pd
 
 from src.metrics import ssim_score
-from src.simulate import (CONDITIONS, PROJECT_ROOT, SCENE_DIR, find_masks, make_implant,
-                          make_model, simulate)
+from src.outputs import save_csv
+from src.simulate import (CONDITIONS, PROJECT_ROOT, SCENE_DIR, find_masks, list_real_scenes,
+                          make_implant, make_model, simulate)
 
 BLURS = (0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0)      # dva; 0.5, 1 and 2 are the ones asked for
 
 
-def main(stem="outdoor_07"):
+def main(stem=None):
+    """stem: scene name without extension; default is the first real scene in data/scenes."""
     warnings.simplefilter("ignore", UserWarning)
+    if stem is None:
+        stem = list_real_scenes()[0].stem
     scene = SCENE_DIR / f"{stem}.png"
     any_mask = next(iter(find_masks(scene).values()))   # only "highlight" uses a mask
     rows = []
@@ -33,7 +37,7 @@ def main(stem="outdoor_07"):
                                      ssim=ssim_score(p, scene, model, blur_sigma_dva=b)))
     df = pd.DataFrame(rows)
     out = PROJECT_ROOT / "results" / f"CHECK_ssim_blur_{stem}.csv"
-    df.to_csv(out, index=False)
+    save_csv(df, out)                       # refuses frozen runs (src/outputs.py)
     print("saved", out.relative_to(PROJECT_ROOT))
     return df
 
