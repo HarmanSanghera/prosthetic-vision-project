@@ -21,9 +21,12 @@ version pinned in `requirements.txt`).
 
 | Run | Photos | What it added | Where | Status |
 |---|---|---|---|---|
-| Practice run | 10 practice photos, 15 masks | Pipeline, metrics and checks | Tag [`practice-run-v1`](https://github.com/HarmanSanghera/prosthetic-vision-project/tree/practice-run-v1) | Done; pipeline checks, not findings |
+| Practice run | 10 practice photos, 15 masks | Pipeline, metrics and checks | Branch [`run-v1-practice`](https://github.com/HarmanSanghera/prosthetic-vision-project/tree/run-v1-practice), tag [`practice-run-v1`](https://github.com/HarmanSanghera/prosthetic-vision-project/tree/practice-run-v1) | Done; pipeline checks, not findings |
 | Run v2 | 60 Open Images photos, 15 per group | Four feature groups, rho/lambda sweep, input baseline and survival | Branch [`run-v2`](https://github.com/HarmanSanghera/prosthetic-vision-project/tree/run-v2), release [`run-v2-60photos`](https://github.com/HarmanSanghera/prosthetic-vision-project/releases/tag/run-v2-60photos), [`RESULTS_v2.md`](https://github.com/HarmanSanghera/prosthetic-vision-project/blob/run-v2/RESULTS_v2.md) | Published |
 | Run v3 | 120 Open Images photos, 30 per group | Lighting and weather tags; one command for the whole run; survival by lighting/weather and at every rho/lambda | Branch [`run-v3`](https://github.com/HarmanSanghera/prosthetic-vision-project/tree/run-v3), tag and release [`run-v3-120photos`](https://github.com/HarmanSanghera/prosthetic-vision-project/releases/tag/run-v3-120photos), [`RESULTS_v3.md`](https://github.com/HarmanSanghera/prosthetic-vision-project/blob/run-v3-120photos/RESULTS_v3.md) | Published |
+
+Every run has its own branch (`run-v1-practice`, `run-v2`, `run-v3`), and each future run gets
+one too (`run-v4`, `run-v5` and so on).
 
 How the three runs compare, what held and what changed, and the run v4 checklist:
 [`RUNS_COMPARISON.md`](RUNS_COMPARISON.md).
