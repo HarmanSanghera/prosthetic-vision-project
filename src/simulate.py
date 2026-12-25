@@ -228,6 +228,11 @@ def list_scenes(scene_dir=SCENE_DIR):
                   if p.suffix.lower() in SCENE_EXTS and not p.name.startswith("."))
 
 
+def list_real_scenes(scene_dir=SCENE_DIR):
+    """Every scene in scene_dir except SYNTHETIC test images (used by the real runs)."""
+    return [p for p in list_scenes(scene_dir) if "synthetic" not in p.name.lower()]
+
+
 def assign_masks(scene_dir=SCENE_DIR, mask_dir=MASK_DIR):
     """Match every mask PNG in mask_dir to a scene in scene_dir.
 
@@ -301,6 +306,28 @@ def load_categories(path=CATEGORY_CSV):
         raise ValueError(f"{path}: unknown categories {bad.to_dict('records')}; "
                          f"allowed: {CATEGORIES}")
     return dict(zip(df["mask"], df["category"]))
+
+
+CREDITS_CSV = PROJECT_ROOT / "data" / "photo_credits.csv"
+
+
+def load_mask_sources(path=None):
+    """Read data/photo_credits.csv as {mask_stem: mask_source}.
+
+    Each v2 photo has one mask with the same name as the photo, so the "photo" column is the
+    mask's name. mask_source says how the mask was made (e.g. "Open Images box", "Open Images
+    outline", "drawn by Claude"). Masks not listed (practice, SYNTHETIC) are simply absent.
+    """
+    import pandas as pd
+    path = CREDITS_CSV if path is None else path       # looked up at call time (tests patch it)
+    df = pd.read_csv(path, dtype=str)
+    missing = {"photo", "mask_source"} - set(df.columns)
+    if missing:
+        raise ValueError(f"{path} is missing columns: {sorted(missing)}")
+    dup = df["photo"][df["photo"].duplicated()].tolist()
+    if dup:
+        raise ValueError(f"{path}: photos listed more than once: {dup}")
+    return dict(zip(df["photo"].str.strip(), df["mask_source"].fillna("").str.strip()))
 
 def _img_shape(stim):
     """(rows, cols) of an ImageStimulus, dropping any color channels."""

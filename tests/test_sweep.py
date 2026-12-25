@@ -43,3 +43,54 @@ def test_save_refuses_practice_run_folder(tmp_path):
         save(df, PROTECTED / "SWEEP_rho_lambda.csv")
     save(df, tmp_path / "ok.csv")                      # anywhere else is fine
     assert (tmp_path / "ok.csv").exists()
+
+
+def test_real_runs_refuse_synthetic_only_folders(tmp_path):
+    """run_all and run_sweep default to real scenes, so a folder with only SYNTHETIC files
+    must raise rather than silently run the test image."""
+    from src.run import run_all
+    imsave(tmp_path / "SYNTHETIC_only.png", np.zeros((60, 100), np.uint8), check_contrast=False)
+    with pytest.raises(FileNotFoundError):
+        run_all(scene_dir=tmp_path, mask_dir=tmp_path)
+    with pytest.raises(FileNotFoundError):
+        run_sweep(scene_dir=tmp_path, mask_dir=tmp_path)
+
+
+def test_run_save_refuses_practice_run_folder():
+    from src.run import save_results
+    with pytest.raises(ValueError):
+        save_results(pd.DataFrame({"a": [1]}), PROTECTED / "RUN_v2.csv")
+
+
+def test_default_outputs_are_v2_and_outside_practice_run():
+    from src.run import OUT as RUN_OUT
+    from src.sweep import OUT as SWEEP_OUT
+    for out in (RUN_OUT, SWEEP_OUT):
+        assert "v2" in out.name and PROTECTED not in out.parents
+
+
+def test_outputs_carry_mask_source(tmp_path, monkeypatch):
+    """RUN_v2 and SWEEP_rho_lambda_v2 rows get mask_source from photo_credits.csv;
+    a mask that is not listed gets "". Uses a temporary credits file, not the real one."""
+    import src.simulate
+    from src.run import run_all
+    scene_dir, mask_dir = tmp_path / "scenes", tmp_path / "masks"
+    scene_dir.mkdir()
+    mask_dir.mkdir()
+    scene = np.full((60, 100), 50, np.uint8)
+    mask = np.zeros((60, 100), np.uint8)
+    mask[10:30, 40:60] = 255
+    for name in ("real_listed", "real_unlisted"):          # names without "synthetic", so the
+        imsave(scene_dir / f"{name}.png", scene, check_contrast=False)   # real runs pick them up
+        imsave(mask_dir / f"{name}.png", mask, check_contrast=False)
+    credits = tmp_path / "credits.csv"
+    credits.write_text("group,photo,mask_source\nopenings,real_listed,Open Images box\n")
+    monkeypatch.setattr(src.simulate, "CREDITS_CSV", credits)
+
+    run_df = run_all(levels=("low",), kinds=("scoreboard",), conditions=("gray",),
+                     scene_dir=scene_dir, mask_dir=mask_dir)
+    sweep_df = run_sweep(levels=("low",), rhos=(150,), lambdas=(250,), conditions=("gray",),
+                         scene_dir=scene_dir, mask_dir=mask_dir)
+    for df in (run_df, sweep_df):
+        got = df.groupby("scene")["mask_source"].unique().apply(list).to_dict()
+        assert got == {"real_listed": ["Open Images box"], "real_unlisted": [""]}

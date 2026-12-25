@@ -1,7 +1,8 @@
 """rho / lambda sweep (mentor answers 2026-12-24: rho and lambda become a main swept variable).
 
 Run from the project root:   python -m src.sweep
-Writes results/SWEEP_rho_lambda.csv: one row per scene x feature x implant x model x
+Runs every real scene in data/scenes (SYNTHETIC files skipped) and writes
+results/SWEEP_rho_lambda_v2.csv: one row per scene x feature x implant x model x
 (rho, lambda) x condition, with the same metric columns as src/run.py. Each row's rho_um and
 axlambda_um are read from the model that produced it (see run_scene).
 
@@ -12,17 +13,15 @@ import warnings
 
 import pandas as pd
 
-from src.run import run_scene
-from src.simulate import PROJECT_ROOT, SCENE_DIR, make_implant, make_model
+from src.run import PROTECTED, run_scene, save_results
+from src.simulate import PROJECT_ROOT, SCENE_DIR, list_real_scenes, make_implant, make_model
 
 RHOS_UM = (150, 300, 450)
 LAMBDAS_UM = (250, 750, 1500)
-SCENES = ("outdoor_06", "outdoor_09")
 IMPLANT_LEVELS = ("low", "medium", "high")
 CONDITIONS = ("gray", "edges", "highlight")
 
-OUT = PROJECT_ROOT / "results" / "SWEEP_rho_lambda.csv"
-PROTECTED = PROJECT_ROOT / "results" / "practice_run_v1"   # never written to
+OUT = PROJECT_ROOT / "results" / "SWEEP_rho_lambda_v2.csv"
 
 
 def parameter_sets(rhos=RHOS_UM, lambdas=LAMBDAS_UM):
@@ -32,9 +31,16 @@ def parameter_sets(rhos=RHOS_UM, lambdas=LAMBDAS_UM):
     return sets
 
 
-def run_sweep(scenes=SCENES, levels=IMPLANT_LEVELS, rhos=RHOS_UM, lambdas=LAMBDAS_UM,
+def run_sweep(scenes=None, levels=IMPLANT_LEVELS, rhos=RHOS_UM, lambdas=LAMBDAS_UM,
               conditions=CONDITIONS, scene_dir=SCENE_DIR, mask_dir=None):
-    """Run the sweep and return one DataFrame (nothing is saved here)."""
+    """Run the sweep and return one DataFrame (nothing is saved here).
+
+    scenes : scene names without extension, or None for every real scene in scene_dir.
+    """
+    scenes = ([p.stem for p in list_real_scenes(scene_dir)] if scenes is None
+              else list(scenes))
+    if not scenes:
+        raise FileNotFoundError(f"no real scenes in {scene_dir}")
     implants = {lvl: make_implant(lvl, verbose=False) for lvl in levels}
     extra = {} if mask_dir is None else {"mask_dir": mask_dir}
     frames = []
@@ -53,11 +59,7 @@ def run_sweep(scenes=SCENES, levels=IMPLANT_LEVELS, rhos=RHOS_UM, lambdas=LAMBDA
 
 def save(df, out=OUT):
     """Save df to out, refusing any path inside results/practice_run_v1/."""
-    out = out.resolve()
-    if out == PROTECTED.resolve() or PROTECTED.resolve() in out.parents:
-        raise ValueError(f"refusing to write into {PROTECTED}: the practice run is frozen")
-    df.to_csv(out, index=False)
-    print("saved", out, f"({len(df)} rows)")
+    save_results(df, out)
 
 
 def main():
