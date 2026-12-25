@@ -206,3 +206,6 @@ CC BY 2.0. Each photo's author, Flickr page and image ID are in
 run v2's list is on the
 [`run-v2`](https://github.com/HarmanSanghera/prosthetic-vision-project/blob/run-v2/data/photo_credits.csv)
 branch.
+
+The 10 practice-run photos (`data/practice_v1/scenes/` and `data/excluded/scenes/`, with their
+uncropped originals in `data/originals/`) were taken by me, Harman Sanghera.
