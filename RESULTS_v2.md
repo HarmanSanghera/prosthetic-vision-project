@@ -65,7 +65,7 @@ flowchart LR
 | Groups | opening, edge, obstacle | openings, curbs & crossings, stairs, landmarks |
 | Masks over half the footprint | 2 (door_01, staircase_04) | 0 |
 | rho / lambda | 150 / 500 µm only | plus a 3 × 3 sweep |
-| Median contrast, axon map, 240 el. (gray / edges) | 0.27 / 0.32 | 0.24 / 0.21 |
+| Median contrast, axon map, 240 el. (gray / edges; different scenes and groups, context only) | 0.27 / 0.32 | 0.24 / 0.21 |
 | Photos with more contrast at 960 than 60 el. | 72% | 68% |
 | Baseline and survival | no | yes |
 
