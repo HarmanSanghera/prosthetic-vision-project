@@ -52,7 +52,7 @@ the implant's electrode footprint are counted.
 |---|---|---|
 | `band_width_dva` | 1.0 dva (total width, half inside / half outside the outline) | `edge_band_*` |
 | `blur_sigma_dva` | 1.0 dva | `ssim` |
-| `rho`, `axlambda` | 150 µm, 500 µm | all (model parameters) |
+| `rho`, `axlambda` | swept: `rho` 144–437 µm, `axlambda` 500–1420 µm (range from Beyeler et al. 2019; see mentor answers below) | all (model parameters) |
 
 `band_width_dva="spacing"` (2 × each implant's electrode spacing) is available for comparison
 but is not the declared setting.
@@ -94,3 +94,14 @@ All numbers below come from pipeline checks with placeholder parameters, not fin
 6. **Obstacle category.** The research question names doorways, curbs and steps; the data
    also include obstacles (e.g. a chair, a stool, poles, a car, a trash can). **Question:** keep them
    as a third category, or as a separate analysis?
+
+## Mentor answers (2026-12-24)
+
+- **Q3, model parameters:** `rho` and `axlambda` become a main swept variable instead of
+  fixed values. Range from Beyeler et al. 2019: `rho` 144–437 µm, `axlambda` 500–1420 µm.
+- **Q6, feature categories:** focus on openings, curbs and crossings, stairs, and landmarks.
+  Obstacles leave the main analysis because canes already handle them.
+- **Q1, Q4, Q5, SSIM blur, band width, anti-aliasing:** Michael said SSIM blur (1.0 dva),
+  edge band width (1.0 dva) and anti-aliasing stay as they are for now, to revisit after
+  the `rho`/`axlambda` sweep.
+- **Q2, mask size:** masks must cover less than half the implant footprint.
