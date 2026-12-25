@@ -47,3 +47,11 @@ results/practice_run_v1/mentor_summary.pdf
 
 # --- Personal mentor-meeting prep for run v3 (kept locally) ---
 docs/beyeler_v3_prep.md
+
+# --- Loose working files from a run (the checked copies live in results/run_vN/) ---
+/results/*_v[0-9]*.csv
+/results/figures_v*/
+/results/CHECK_*
+
+# --- Local archive of old working files (kept on my Mac only) ---
+/results/local_archive/
