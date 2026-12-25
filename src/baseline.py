@@ -1,7 +1,8 @@
 """Baseline: how much contrast each feature has in the input image, BEFORE simulation.
 
 Run from the project root:   python -m src.baseline
-Writes results/BASELINE_v2.csv: one row per real scene x condition (gray, edges, highlight).
+Writes results/BASELINE_<tag>.csv (tag from src/outputs.py, currently v3): one row per real
+scene x condition (gray, edges, highlight).
 
 Dividing a percept's contrast by this baseline gives "survival": the share of the input's
 contrast that is still there after the implant and model (see src/survival.py).
@@ -46,11 +47,13 @@ from scipy.ndimage import gaussian_filter
 from src.metrics import (DEFAULT_BAND_WIDTH_DVA, edge_band_contrast, edge_band_log,
                          feature_contrast, image_to_percept_grid, log_contrast)
 from src.run import save_results
-from src.simulate import (CONDITIONS, MASK_DIR, PROJECT_ROOT, SCENE_DIR, _img_shape, find_masks,
-                          list_real_scenes, load_categories, load_mask, load_mask_sources,
-                          load_stimulus, make_implant, make_model)
+from src.outputs import output_paths
+from src.simulate import (CONDITIONS, MASK_DIR, PHOTO_INFO_COLUMNS, SCENE_DIR, _img_shape,
+                          find_masks, list_real_scenes, load_categories, load_mask,
+                          load_photo_info, load_stimulus, make_implant, make_model,
+                          photo_info_for)
 
-OUT = PROJECT_ROOT / "results" / "BASELINE_v2.csv"
+OUT = output_paths()["baseline"]
 
 
 def grid_step_pixels(shape, model):
@@ -123,15 +126,15 @@ def run_baseline(scenes=None, scene_dir=SCENE_DIR, mask_dir=MASK_DIR, model=None
         raise FileNotFoundError(f"no real scenes in {scene_dir}")
     if model is None:      # only its grid is used; see the module docstring
         model = make_model("scoreboard", make_implant("medium", verbose=False))
-    categories, sources = load_categories(), load_mask_sources()
+    categories, info = load_categories(), load_photo_info()
     rows = []
     for scene in scenes:
         for r in baseline_scene(scene, model, conditions, mask_dir):
             stem = find_masks(scene, mask_dir)[r["feature"]].stem
-            rows.append(dict(r, category=categories.get(stem, ""),
-                             mask_source=sources.get(stem, "")))
-    cols = ["scene", "feature", "category", "mask_source", "condition", "feature_contrast",
-            "log_contrast", "edge_band_contrast", "edge_band_log", "step_dva", "band_width_dva"]
+            rows.append(dict(r, category=categories.get(stem, ""), **photo_info_for(info, stem)))
+    cols = ["scene", "feature", "category", *PHOTO_INFO_COLUMNS, "condition",
+            "feature_contrast", "log_contrast", "edge_band_contrast", "edge_band_log",
+            "step_dva", "band_width_dva"]
     return pd.DataFrame(rows)[cols]
 
 

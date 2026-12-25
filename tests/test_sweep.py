@@ -62,18 +62,25 @@ def test_run_save_refuses_practice_run_folder():
         save_results(pd.DataFrame({"a": [1]}), PROTECTED / "RUN_v2.csv")
 
 
-def test_default_outputs_are_v2_and_outside_practice_run():
+def test_default_outputs_are_v3_and_writable():
+    from src.baseline import OUT as BASELINE_OUT
+    from src.figures_v2 import OUT as FIG_OUT
+    from src.outputs import check_writable
     from src.run import OUT as RUN_OUT
     from src.sweep import OUT as SWEEP_OUT
-    for out in (RUN_OUT, SWEEP_OUT):
-        assert "v2" in out.name and PROTECTED not in out.parents
+    assert (RUN_OUT.name, SWEEP_OUT.name, BASELINE_OUT.name, FIG_OUT.name) == (
+        "RUN_v3.csv", "SWEEP_rho_lambda_v3.csv", "BASELINE_v3.csv", "figures_v3")
+    for out in (RUN_OUT, SWEEP_OUT, BASELINE_OUT, FIG_OUT / "fig0_headline.png"):
+        check_writable(out)                                 # raises if it were frozen
 
 
-def test_outputs_carry_mask_source(tmp_path, monkeypatch):
-    """RUN_v2 and SWEEP_rho_lambda_v2 rows get mask_source from photo_credits.csv;
-    a mask that is not listed gets "". Uses a temporary credits file, not the real one."""
+def test_outputs_carry_photo_info(tmp_path, monkeypatch):
+    """RUN, SWEEP, BASELINE and SURVIVAL rows get mask_source, batch, lighting and weather from
+    photo_credits.csv; a mask that is not listed gets "". Uses a temporary credits file."""
     import src.simulate
+    from src.baseline import run_baseline
     from src.run import run_all
+    from src.survival import add_survival
     scene_dir, mask_dir = tmp_path / "scenes", tmp_path / "masks"
     scene_dir.mkdir()
     mask_dir.mkdir()
@@ -84,13 +91,21 @@ def test_outputs_carry_mask_source(tmp_path, monkeypatch):
         imsave(scene_dir / f"{name}.png", scene, check_contrast=False)   # real runs pick them up
         imsave(mask_dir / f"{name}.png", mask, check_contrast=False)
     credits = tmp_path / "credits.csv"
-    credits.write_text("group,photo,mask_source\nopenings,real_listed,Open Images box\n")
+    credits.write_text("batch,group,photo,lighting,weather,mask_source\n"
+                       "2,openings,real_listed,dusk,snow,Open Images box\n")
     monkeypatch.setattr(src.simulate, "CREDITS_CSV", credits)
 
     run_df = run_all(levels=("low",), kinds=("scoreboard",), conditions=("gray",),
                      scene_dir=scene_dir, mask_dir=mask_dir)
     sweep_df = run_sweep(levels=("low",), rhos=(150,), lambdas=(250,), conditions=("gray",),
                          scene_dir=scene_dir, mask_dir=mask_dir)
-    for df in (run_df, sweep_df):
-        got = df.groupby("scene")["mask_source"].unique().apply(list).to_dict()
-        assert got == {"real_listed": ["Open Images box"], "real_unlisted": [""]}
+    base_df = run_baseline(scene_dir=scene_dir, mask_dir=mask_dir, conditions=("gray",))
+    surv_df = add_survival(run_df, base_df)
+    expected = {"mask_source": "Open Images box", "batch": "2", "lighting": "dusk",
+                "weather": "snow"}
+    for name, df in [("run", run_df), ("sweep", sweep_df), ("baseline", base_df),
+                     ("survival", surv_df)]:
+        for col, value in expected.items():
+            got = df.astype({col: str}).groupby("scene")[col].unique().apply(list).to_dict()
+            got = {k: [("" if x == "nan" else x) for x in v] for k, v in got.items()}
+            assert got == {"real_listed": [value], "real_unlisted": [""]}, (name, col, got)

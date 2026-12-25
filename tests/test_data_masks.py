@@ -145,3 +145,29 @@ def test_every_real_mask_has_a_mask_source():
     real_masks = {m.stem for s in REAL_SCENES for m in find_masks(s, MASK_DIR).values()}
     missing = sorted(m for m in real_masks if not sources.get(m))
     assert not missing, f"masks with no mask_source in photo_credits.csv: {missing}"
+
+
+def test_load_photo_info_fills_missing_columns(tmp_path):
+    from src.simulate import load_photo_info, photo_info_for
+    old = tmp_path / "old.csv"                       # a v2-style file: no batch/lighting/weather
+    old.write_text("group,photo,mask_source\nopenings,SYNTHETIC_a,Open Images box\n")
+    info = load_photo_info(old)
+    assert photo_info_for(info, "SYNTHETIC_a") == {
+        "mask_source": "Open Images box", "batch": "", "lighting": "", "weather": ""}
+    assert photo_info_for(info, "not_listed") == {
+        "mask_source": "", "batch": "", "lighting": "", "weather": ""}
+    new = tmp_path / "new.csv"
+    new.write_text("batch,group,photo,lighting,weather,mask_source\n"
+                   "2,openings,SYNTHETIC_b, night , rain ,drawn by Claude\n")
+    assert photo_info_for(load_photo_info(new), "SYNTHETIC_b") == {
+        "mask_source": "drawn by Claude", "batch": "2", "lighting": "night", "weather": "rain"}
+
+
+@needs_data
+def test_every_real_mask_has_batch_lighting_and_weather():
+    from src.simulate import load_photo_info
+    info = load_photo_info()
+    real_masks = {m.stem for s in REAL_SCENES for m in find_masks(s, MASK_DIR).values()}
+    missing = sorted(m for m in real_masks
+                     if not all(info.get(m, {}).get(c) for c in ("batch", "lighting", "weather")))
+    assert not missing, f"masks missing batch/lighting/weather in photo_credits.csv: {missing}"

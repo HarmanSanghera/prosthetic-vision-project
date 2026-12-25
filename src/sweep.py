@@ -2,7 +2,7 @@
 
 Run from the project root:   python -m src.sweep
 Runs every real scene in data/scenes (SYNTHETIC files skipped) and writes
-results/SWEEP_rho_lambda_v2.csv: one row per scene x feature x implant x model x
+results/SWEEP_rho_lambda_<tag>.csv (tag from src/outputs.py, currently v3): one row per scene x feature x implant x model x
 (rho, lambda) x condition, with the same metric columns as src/run.py. Each row's rho_um and
 axlambda_um are read from the model that produced it (see run_scene).
 
@@ -14,14 +14,15 @@ import warnings
 import pandas as pd
 
 from src.run import PROTECTED, run_scene, save_results
-from src.simulate import PROJECT_ROOT, SCENE_DIR, list_real_scenes, make_implant, make_model
+from src.outputs import output_paths
+from src.simulate import SCENE_DIR, list_real_scenes, make_implant, make_model
 
 RHOS_UM = (150, 300, 450)
 LAMBDAS_UM = (250, 750, 1500)
 IMPLANT_LEVELS = ("low", "medium", "high")
 CONDITIONS = ("gray", "edges", "highlight")
 
-OUT = PROJECT_ROOT / "results" / "SWEEP_rho_lambda_v2.csv"
+OUT = output_paths()["sweep"]
 
 
 def parameter_sets(rhos=RHOS_UM, lambdas=LAMBDAS_UM):
@@ -58,7 +59,7 @@ def run_sweep(scenes=None, levels=IMPLANT_LEVELS, rhos=RHOS_UM, lambdas=LAMBDAS_
 
 
 def save(df, out=OUT):
-    """Save df to out, refusing any path inside results/practice_run_v1/."""
+    """Save df to out, refusing frozen runs (see src/outputs.py)."""
     save_results(df, out)
 
 

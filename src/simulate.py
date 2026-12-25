@@ -287,7 +287,7 @@ CATEGORY_CSV = PROJECT_ROOT / "data" / "feature_categories.csv"
 CATEGORIES = ("opening", "curb_crossing", "stairs", "landmark")
 
 
-def load_categories(path=CATEGORY_CSV):
+def load_categories(path=None):
     """Read data/feature_categories.csv as {mask_stem: category}.
 
     One row per mask file, keyed by the mask's name without ".png" (e.g. "outdoor_05",
@@ -295,6 +295,7 @@ def load_categories(path=CATEGORY_CSV):
     CATEGORIES, and each mask may appear only once.
     """
     import pandas as pd
+    path = CATEGORY_CSV if path is None else path      # looked up at call time (tests patch it)
     df = pd.read_csv(path, dtype=str).apply(lambda col: col.str.strip())
     if list(df.columns) != ["mask", "category"]:
         raise ValueError(f"{path} must have exactly the columns: mask, category")
@@ -328,6 +329,34 @@ def load_mask_sources(path=None):
     if dup:
         raise ValueError(f"{path}: photos listed more than once: {dup}")
     return dict(zip(df["photo"].str.strip(), df["mask_source"].fillna("").str.strip()))
+
+
+# Per-photo columns copied from data/photo_credits.csv into every output row.
+PHOTO_INFO_COLUMNS = ("mask_source", "batch", "lighting", "weather")
+
+
+def load_photo_info(path=None):
+    """Read data/photo_credits.csv as {mask_stem: {column: value}} for PHOTO_INFO_COLUMNS.
+
+    Same rules as load_mask_sources (needs "photo" and "mask_source", no duplicate photos).
+    batch, lighting and weather were added in run v3; if a credits file lacks one of them, its
+    value is "" for every photo. Masks not listed (practice, SYNTHETIC) are simply absent;
+    callers fill "" for them, like `category`.
+    """
+    import pandas as pd
+    path = CREDITS_CSV if path is None else path       # looked up at call time (tests patch it)
+    load_mask_sources(path)                            # same column and duplicate checks
+    df = pd.read_csv(path, dtype=str)
+    for col in PHOTO_INFO_COLUMNS:
+        df[col] = df[col].fillna("").str.strip() if col in df.columns else ""
+    df["photo"] = df["photo"].str.strip()
+    return df.set_index("photo")[list(PHOTO_INFO_COLUMNS)].to_dict("index")
+
+
+def photo_info_for(info, mask_stem):
+    """The PHOTO_INFO_COLUMNS values for one mask, "" for each if the mask is not listed."""
+    row = info.get(mask_stem, {})
+    return {col: row.get(col, "") for col in PHOTO_INFO_COLUMNS}
 
 def _img_shape(stim):
     """(rows, cols) of an ImageStimulus, dropping any color channels."""

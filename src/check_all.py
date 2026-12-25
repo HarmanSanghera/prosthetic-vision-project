@@ -25,6 +25,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from src.metrics import mask_to_percept_grid  # noqa: E402
+from src.outputs import save_csv, save_figure  # noqa: E402
 from src.run import run_scene  # noqa: E402
 from src.simulate import (PROJECT_ROOT, assign_masks, load_gray, make_implant,  # noqa: E402
                           make_model)
@@ -93,9 +94,9 @@ def main():
 
     df = pd.concat(frames, ignore_index=True)
     df["mask_footprint_fraction"] = [coverage[r.scene, r.feature] for r in df.itertuples()]
-    df.to_csv(OUT / "CHECK_metrics.csv", index=False)
+    save_csv(df, OUT / "CHECK_metrics.csv")
     flags = flag_rows(df, coverage)
-    flags.to_csv(OUT / "CHECK_flags.csv", index=False)
+    save_csv(flags, OUT / "CHECK_flags.csv")
 
     # Overlay figure: per mask, scene + mask outline, then percept + mapped mask outline.
     n_per_row = 3
@@ -120,7 +121,7 @@ def main():
         a.axis("off")
     fig.suptitle("PIPELINE CHECK (not findings): masks over scenes and percepts", y=1.0)
     plt.tight_layout()
-    fig.savefig(OUT / "CHECK_overlays.png", dpi=80, bbox_inches="tight")
+    save_figure(fig, OUT / "CHECK_overlays.png", dpi=80, bbox_inches="tight")
 
     print(f"\nrows: {len(df)}  crashes/all-zero: {crashes}  flags: {len(flags)}")
     if len(flags):

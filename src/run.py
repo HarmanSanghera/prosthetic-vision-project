@@ -2,7 +2,8 @@
 
 Run from the project root:   python -m src.run
 That runs every real scene in data/scenes (SYNTHETIC files skipped) and writes
-results/RUN_v2.csv. Nothing is ever written into results/practice_run_v1/.
+results/RUN_<tag>.csv (tag from src/outputs.py, currently v3). Frozen earlier runs
+(results/run_v2/, results/practice_run_v1/, any *_v2 file) are never written to.
 
 One row per (implant, model, condition, feature). "gray" and "edges" don't use the mask, so
 their percepts are computed once and scored against each feature's mask. "highlight" is
@@ -16,14 +17,14 @@ import pandas as pd
 
 from src.metrics import (DEFAULT_BAND_WIDTH_DVA, edge_band_contrast, edge_band_log,
                          feature_contrast, log_contrast, michelson_contrast, ssim_score)
-from src.simulate import (CONDITIONS, MASK_DIR, PROJECT_ROOT, SCENE_DIR, find_masks,
+from src.simulate import (CONDITIONS, MASK_DIR, SCENE_DIR, find_masks,
                           list_real_scenes, load_categories, load_gray, load_mask,
-                          load_mask_sources, make_implant, make_model, simulate)
+                          load_photo_info, make_implant, make_model, photo_info_for, simulate)
+from src.outputs import PROTECTED, output_paths, save_csv  # noqa: F401 (PROTECTED re-exported)
 
 IMPLANT_LEVELS = ("low", "medium", "high")
 MODEL_KINDS = ("scoreboard", "axonmap")
-OUT = PROJECT_ROOT / "results" / "RUN_v2.csv"
-PROTECTED = PROJECT_ROOT / "results" / "practice_run_v1"   # the frozen practice run
+OUT = output_paths()["run"]
 
 
 def run_scene(scene_path, implants, models, conditions=CONDITIONS, mask_dir=MASK_DIR):
@@ -48,7 +49,7 @@ def run_scene(scene_path, implants, models, conditions=CONDITIONS, mask_dir=MASK
     if not mask_paths:
         raise FileNotFoundError(f"no masks found for {scene_path.name} in {mask_dir}")
     categories = load_categories()
-    mask_sources = load_mask_sources()      # from data/photo_credits.csv
+    photo_info = load_photo_info()          # mask_source, batch, lighting, weather
     shape = load_gray(scene_path).shape
     masks = {f: load_mask(p, shape=shape) for f, p in mask_paths.items()}   # checks sizes
 
@@ -65,7 +66,7 @@ def run_scene(scene_path, implants, models, conditions=CONDITIONS, mask_dir=MASK
                 rows.append(dict(
                     scene=scene_path.stem, feature=feature,
                     category=categories.get(mask_paths[feature].stem, ""),   # "" = not listed
-                    mask_source=mask_sources.get(mask_paths[feature].stem, ""),  # "" = not listed
+                    **photo_info_for(photo_info, mask_paths[feature].stem),  # "" = not listed
                     implant=lvl,
                     n_electrodes=implant.n_electrodes, model=kind, condition=cond,
                     feature_contrast=feature_contrast(p, mask, model),
@@ -104,11 +105,8 @@ def run_all(scenes=None, levels=IMPLANT_LEVELS, kinds=MODEL_KINDS, conditions=CO
 
 
 def save_results(df, out):
-    """Save df to out as CSV, refusing any path inside results/practice_run_v1/."""
-    out = Path(out).resolve()
-    if out == PROTECTED.resolve() or PROTECTED.resolve() in out.parents:
-        raise ValueError(f"refusing to write into {PROTECTED}: the practice run is frozen")
-    df.to_csv(out, index=False)
+    """Save df to out as CSV (atomically), refusing frozen runs (see src/outputs.py)."""
+    out = save_csv(df, out)
     print("saved", out, f"({len(df)} rows)")
 
 

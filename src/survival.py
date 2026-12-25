@@ -1,18 +1,19 @@
 """Survival: how much of the input's contrast is left in the percept.
 
 Run from the project root (after src.run, src.sweep and src.baseline):
-    python -m src.survival
+    python -m src.survival            (or as one step of python -m src.pipeline)
 
 survival = percept value / baseline value, for log_contrast and edge_band_log, where the
 baseline is the same metric on the input image before simulation (src/baseline.py).
 1 = all of the input's contrast survived; 0.5 = half; > 1 = the percept has more contrast
 than the input (possible, e.g. when blur removes clutter around a feature).
 
-Reads (never modifies):  results/RUN_v2.csv, results/SWEEP_rho_lambda_v2.csv,
-                         results/BASELINE_v2.csv
-Writes:  results/SURVIVAL_RUN_v2.csv, results/SURVIVAL_SWEEP_v2.csv   (originals + new columns)
-         results/SURVIVAL_summary_v2.csv   (medians with 95% bootstrap intervals)
-         results/figures_v2/fig4_survival_by_group.png
+For run tag <tag> (src/outputs.py, currently v3):
+Reads (never modifies):  results/RUN_<tag>.csv, results/SWEEP_rho_lambda_<tag>.csv,
+                         results/BASELINE_<tag>.csv
+Writes:  results/SURVIVAL_RUN_<tag>.csv, results/SURVIVAL_SWEEP_<tag>.csv (inputs + new columns)
+         results/SURVIVAL_summary_<tag>.csv   (medians with 95% bootstrap intervals)
+         results/figures_<tag>/fig4_survival_by_group.png
 
 Caveats written into the outputs: survival is undefined for "highlight" log_contrast (its
 baseline is NaN by construction), and very small baselines make survival very large, so
@@ -20,7 +21,6 @@ medians (not means) are reported. `direction_flipped` marks rows where the featu
 than its surroundings in the input but brighter in the percept, or the reverse; the log
 metrics are absolute values and would hide that.
 """
-from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")                 # file output only; set before pyplot is imported
@@ -28,9 +28,8 @@ import matplotlib.pyplot as plt      # noqa: E402
 import numpy as np                   # noqa: E402
 import pandas as pd                  # noqa: E402
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-RESULTS = PROJECT_ROOT / "results"
-PROTECTED = RESULTS / "practice_run_v1"          # the frozen practice run; never written to
+from src.outputs import (PROTECTED, RESULTS, RUN_TAG, check_writable,  # noqa: E402,F401
+                         output_paths, save_csv, save_figure)
 METRICS = ("log_contrast", "edge_band_log")
 GROUPS = ("opening", "curb_crossing", "stairs", "landmark")
 IMPLANTS = ("low", "medium", "high")
@@ -38,10 +37,8 @@ N_ELECTRODES = {"low": 60, "medium": 240, "high": 960}
 
 
 def _check_writable(path):
-    path = Path(path).resolve()
-    if path == PROTECTED.resolve() or PROTECTED.resolve() in path.parents:
-        raise ValueError(f"refusing to write into {PROTECTED}: the practice run is frozen")
-    return path
+    """Kept for older callers; the rules are in src/outputs.check_writable."""
+    return check_writable(path)
 
 
 def add_survival(df, baseline):
@@ -114,7 +111,7 @@ def figure(summary, out):
             ax.axhline(1, color=ink2, lw=1, ls=":")
             for k, g in enumerate(GROUPS):
                 t = s[(s.model == model) & (s.condition == cond) & (s.category == g)]
-                t = t.set_index("implant").loc[list(IMPLANTS)]
+                t = t.set_index("implant").reindex(list(IMPLANTS))   # missing implant -> gap
                 xs = np.arange(3) + (k - 1.5) * 0.07
                 ax.errorbar(xs, t["median"], yerr=[t["median"] - t.ci_low, t.ci_high - t["median"]],
                             color=col[g], marker=mark[g], ms=8, lw=2, elinewidth=1, capsize=0,
@@ -132,27 +129,39 @@ def figure(summary, out):
                fontsize=9)
     fig.suptitle("Fig 4. Share of the input's contrast that survives, by group and implant",
                  x=0.01, ha="left", fontsize=13, fontweight="bold")
-    fig.text(0.01, 0.005, "Each point: median of 15 photos; bars: 95% bootstrap interval. "
+    fig.text(0.01, 0.005, f"Each point: median of {_photos_per_group(s)} photos; bars: 95% "
+             "bootstrap interval. "
              "rho = 150 um, lambda = 500 um (PLACEHOLDER: confirm with mentor).\n'highlight' "
              "is omitted: its input has no contrast outside the feature, so survival is "
              "undefined.", fontsize=8, color=ink2)
     fig.tight_layout(rect=(0, 0.04, 1, 0.92))
-    fig.savefig(_check_writable(out), dpi=150)
+    save_figure(fig, out, dpi=150)
     plt.close(fig)
 
 
-def main():
-    baseline = pd.read_csv(RESULTS / "BASELINE_v2.csv")
-    run = add_survival(pd.read_csv(RESULTS / "RUN_v2.csv"), baseline)
-    sweep = add_survival(pd.read_csv(RESULTS / "SWEEP_rho_lambda_v2.csv"), baseline)
-    run.to_csv(_check_writable(RESULTS / "SURVIVAL_RUN_v2.csv"), index=False)
-    sweep.to_csv(_check_writable(RESULTS / "SURVIVAL_SWEEP_v2.csv"), index=False)
+def _photos_per_group(s):
+    """"15" if every plotted cell has 15 photos, else a range such as "12-15"."""
+    n = s[s.condition.isin(["gray", "edges"])].n_photos
+    n = n[n > 0]
+    if n.empty:
+        return "0"
+    return str(int(n.min())) if n.min() == n.max() else f"{int(n.min())}-{int(n.max())}"
+
+
+def main(results=RESULTS, tag=RUN_TAG):
+    """Survival for one run: read its RUN, SWEEP and BASELINE CSVs, write SURVIVAL_* and fig 4."""
+    paths = output_paths(tag, results)
+    baseline = pd.read_csv(paths["baseline"])
+    run = add_survival(pd.read_csv(paths["run"]), baseline)
+    sweep = add_survival(pd.read_csv(paths["sweep"]), baseline)
+    save_csv(run, paths["survival_run"])
+    save_csv(sweep, paths["survival_sweep"])
     summary = summarize(run)
-    summary.to_csv(_check_writable(RESULTS / "SURVIVAL_summary_v2.csv"), index=False)
-    (RESULTS / "figures_v2").mkdir(exist_ok=True)
-    figure(summary, RESULTS / "figures_v2" / "fig4_survival_by_group.png")
-    print(f"saved SURVIVAL_RUN_v2.csv ({len(run)} rows), SURVIVAL_SWEEP_v2.csv ({len(sweep)} "
-          f"rows), SURVIVAL_summary_v2.csv, figures_v2/fig4_survival_by_group.png")
+    save_csv(summary, paths["survival_summary"])
+    figure(summary, paths["figures"] / "fig4_survival_by_group.png")
+    print(f"saved {paths['survival_run'].name} ({len(run)} rows), "
+          f"{paths['survival_sweep'].name} ({len(sweep)} rows), "
+          f"{paths['survival_summary'].name}, {paths['figures'].name}/fig4_survival_by_group.png")
 
 
 if __name__ == "__main__":
