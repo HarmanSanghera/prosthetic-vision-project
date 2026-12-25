@@ -2,8 +2,9 @@
 
 Run from the project root:   python -m src.run
 That runs every real scene in data/scenes (SYNTHETIC files skipped) and writes
-results/RUN_<tag>.csv (tag from src/outputs.py, currently v3). Frozen earlier runs
-(results/run_v2/, results/practice_run_v1/, any *_v2 file) are never written to.
+results/RUN_<tag>.csv (tag from src/outputs.py, currently v4). Frozen earlier runs
+(results/run_v2/, results/run_v3/, results/practice_run_v1/, any *_v2 or *_v3 file) are
+never written to.
 
 One row per (implant, model, condition, feature). "gray" and "edges" don't use the mask, so
 their percepts are computed once and scored against each feature's mask. "highlight" is

@@ -1,7 +1,7 @@
 """Baseline: how much contrast each feature has in the input image, BEFORE simulation.
 
 Run from the project root:   python -m src.baseline
-Writes results/BASELINE_<tag>.csv (tag from src/outputs.py, currently v3): one row per real
+Writes results/BASELINE_<tag>.csv (tag from src/outputs.py, currently v4): one row per real
 scene x condition (gray, edges, highlight).
 
 Dividing a percept's contrast by this baseline gives "survival": the share of the input's

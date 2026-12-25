@@ -53,3 +53,11 @@ def test_figure_is_written(runs, tmp_path):
 def test_figure_refuses_frozen_run_v2(runs):
     with pytest.raises(ValueError):
         figure(runs, RESULTS / "run_v2" / "fig6.png")
+
+
+def test_default_output_is_allowed_and_published_copy_is_frozen():
+    from src.figures_compare import OUT, PUBLISHED
+    from src.outputs import check_writable
+    check_writable(OUT)
+    with pytest.raises(ValueError):
+        check_writable(PUBLISHED)

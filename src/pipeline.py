@@ -1,6 +1,6 @@
 """One command for a whole run:   python -m src.pipeline   [--force]
 
-Steps, in order (outputs named with the run tag from src/outputs.py, currently v3):
+Steps, in order (outputs named with the run tag from src/outputs.py, currently v4):
   1. run       src.run       -> results/RUN_<tag>.csv
   2. sweep     src.sweep     -> results/SWEEP_rho_lambda_<tag>.csv
   3. baseline  src.baseline  -> results/BASELINE_<tag>.csv
@@ -15,8 +15,8 @@ so an interrupted step never leaves a file that looks finished. Once a step actu
 every later step runs too, because its inputs have changed. --force reruns every step.
 
 If a step fails, the pipeline stops, says which step and why, and exits with status 1.
-Frozen earlier runs (results/run_v2/, results/practice_run_v1/, *_v2 files) are never
-written to.
+Frozen earlier runs (results/run_v2/, results/run_v3/, results/practice_run_v1/, *_v2 and
+*_v3 files) are never written to.
 """
 import argparse
 import sys

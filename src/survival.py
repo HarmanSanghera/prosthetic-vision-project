@@ -8,7 +8,7 @@ baseline is the same metric on the input image before simulation (src/baseline.p
 1 = all of the input's contrast survived; 0.5 = half; > 1 = the percept has more contrast
 than the input (possible, e.g. when blur removes clutter around a feature).
 
-For run tag <tag> (src/outputs.py, currently v3):
+For run tag <tag> (src/outputs.py, currently v4):
 Reads (never modifies):  results/RUN_<tag>.csv, results/SWEEP_rho_lambda_<tag>.csv,
                          results/BASELINE_<tag>.csv
 Writes:  results/SURVIVAL_RUN_<tag>.csv, results/SURVIVAL_SWEEP_<tag>.csv (inputs + new columns)

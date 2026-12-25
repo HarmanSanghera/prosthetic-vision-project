@@ -62,14 +62,14 @@ def test_run_save_refuses_practice_run_folder():
         save_results(pd.DataFrame({"a": [1]}), PROTECTED / "RUN_v2.csv")
 
 
-def test_default_outputs_are_v3_and_writable():
+def test_default_outputs_are_v4_and_writable():
     from src.baseline import OUT as BASELINE_OUT
     from src.figures_v2 import OUT as FIG_OUT
     from src.outputs import check_writable
     from src.run import OUT as RUN_OUT
     from src.sweep import OUT as SWEEP_OUT
     assert (RUN_OUT.name, SWEEP_OUT.name, BASELINE_OUT.name, FIG_OUT.name) == (
-        "RUN_v3.csv", "SWEEP_rho_lambda_v3.csv", "BASELINE_v3.csv", "figures_v3")
+        "RUN_v4.csv", "SWEEP_rho_lambda_v4.csv", "BASELINE_v4.csv", "figures_v4")
     for out in (RUN_OUT, SWEEP_OUT, BASELINE_OUT, FIG_OUT / "fig0_headline.png"):
         check_writable(out)                                 # raises if it were frozen
 

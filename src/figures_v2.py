@@ -1,10 +1,11 @@
 """Figures 0-3 for a run (figure 4 is made by src/survival.py). First written for run v2.
 
 Run from the project root:   python -m src.figures_v2
-By default it reads the current run's CSVs (tag from src/outputs.py, currently v3) in
+By default it reads the current run's CSVs (tag from src/outputs.py, currently v4) in
 results/ and writes PNGs to results/figures_<tag>/. To remake the published v2 figures
-somewhere else (results/run_v2/ itself is frozen and refused):
+somewhere else (results/run_v2/ and results/run_v3/ are frozen and refused):
     python -m src.figures_v2 --tag v2 --data results/run_v2 --out <some folder>
+    python -m src.figures_v2 --tag v3 --data results/run_v3 --out <some folder>
 
 fig0  headline: share of contrast kept (survival), axon map, medium implant, gray vs edges
 fig1  log contrast left in the percept, by group and implant (gray, edges; both models)

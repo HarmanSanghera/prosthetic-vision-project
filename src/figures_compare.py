@@ -5,7 +5,9 @@ Run from the project root:   python -m src.figures_compare
 Reads (never modifies) the committed CSVs of both runs:
     results/run_v2/SWEEP_rho_lambda_v2.csv, results/run_v2/SURVIVAL_summary_v2.csv
     results/run_v3/SWEEP_rho_lambda_v3.csv, results/run_v3/SURVIVAL_summary_v3.csv
-Writes: results/run_v3/figures_v3/fig6_runs_compared.png (by default)
+Writes: results/runs_compared/fig6_runs_compared.png (by default). The published copy is
+        results/run_v3/figures_v3/fig6_runs_compared.png, made before run v3 was frozen;
+        results/run_v3/ is now refused (src/outputs.py).
 
 Panels (same settings as the findings in RESULTS_v2.md / RESULTS_v3.md):
   A  median log contrast vs rho: scoreboard model, 240 electrodes, gray + edges pooled
@@ -27,7 +29,8 @@ from src.outputs import RESULTS, save_figure  # noqa: E402
 
 RUNS = (("v2", RESULTS / "run_v2", "Run v2 (60 photos)"),
         ("v3", RESULTS / "run_v3", "Run v3 (120 photos)"))
-OUT = RESULTS / "run_v3" / "figures_v3" / "fig6_runs_compared.png"
+PUBLISHED = RESULTS / "run_v3" / "figures_v3" / "fig6_runs_compared.png"   # frozen copy
+OUT = RESULTS / "runs_compared" / "fig6_runs_compared.png"                 # remakes go here
 RHOS = [150, 300, 450]
 
 

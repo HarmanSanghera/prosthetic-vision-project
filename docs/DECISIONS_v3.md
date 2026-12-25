@@ -66,3 +66,27 @@ filled/solid), not only colour; group colours and markers match figs 0-4.
 and `results/run_v3/`. All plotted values match RESULTS_v2.md and RESULTS_v3.md (e.g. curbs,
 edge input: 0.48 in v2, 0.80 in v3). Script `src/figures_compare.py`, tests
 `tests/test_figures_compare.py` (including that it refuses to write into run_v2).
+
+## Task 3: freeze run v3, next tag v4
+
+**D12. How far the freeze reaches.** Options: (a) protect only `results/run_v3/`; (b) do
+exactly what run v2 has: the folder, any file named `*_v3`, and any project folder named
+`*_v3`. Picked (b), as the brief said "the same way run_v2 is". This also freezes the working
+copies `results/*_v3.csv` and `results/figures_v3/` (untracked), so a later run can never
+quietly overwrite the files run v3 was published from.
+
+**D13. Tag v4.** `RUN_TAG = "v4"`; with no flags, `python -m src.pipeline` now writes
+`results/*_v4.csv` and `results/figures_v4/`. Asking the pipeline for tag v2 or v3 stops in
+setup before any step runs (tested).
+
+**D14. Fig 6's script after the freeze.** Its default output moved to
+`results/runs_compared/fig6_runs_compared.png` (a folder name that is not `*_v3`, so allowed);
+the published copy in `results/run_v3/figures_v3/` is frozen. Tested both.
+
+**D15. Docstrings** that said "currently v3" now say v4, and the frozen-run lists in
+`src/run.py`, `src/pipeline.py` and `src/figures_v2.py` include run v3. `src/figures_v2.py`
+shows how to remake the v3 figures elsewhere (`--tag v3 --data results/run_v3 --out ...`).
+
+**D16. Tests updated** for the new tag (`tests/test_outputs.py`, `tests/test_sweep.py`), plus new
+tests: run_v3 folder/files/folders refused, every v4 output allowed and every v3 output
+refused, pipeline refuses tags v2 and v3 before running, default config is v4.

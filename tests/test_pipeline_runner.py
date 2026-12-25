@@ -121,3 +121,19 @@ def test_lighting_weather_step_writes_fig5_and_reruns_alone(tiny):
     report = run_pipeline(tiny, out=lambda _: None)
     assert _status(report) == [(s, "skipped") for s in STEPS[:-1]] + [("lighting_weather", "ran")]
     assert fig5.exists()
+
+
+@pytest.mark.parametrize("tag", ["v2", "v3"])
+def test_pipeline_refuses_frozen_tags_before_running(tmp_path, monkeypatch, tag):
+    def must_not_run(*a, **k):
+        raise AssertionError("a step ran")
+    monkeypatch.setattr(pipeline, "run_all", must_not_run)
+    with pytest.raises(PipelineError) as err:
+        run_pipeline(Config(results=tmp_path, tag=tag), out=lambda _: None)
+    assert err.value.step == "setup" and isinstance(err.value.cause, ValueError)
+    assert not list(tmp_path.iterdir())
+
+
+def test_default_config_is_v4():
+    assert Config().tag == "v4"
+    assert Config().paths["run"].name == "RUN_v4.csv"

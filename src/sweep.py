@@ -2,7 +2,7 @@
 
 Run from the project root:   python -m src.sweep
 Runs every real scene in data/scenes (SYNTHETIC files skipped) and writes
-results/SWEEP_rho_lambda_<tag>.csv (tag from src/outputs.py, currently v3): one row per scene x feature x implant x model x
+results/SWEEP_rho_lambda_<tag>.csv (tag from src/outputs.py, currently v4): one row per scene x feature x implant x model x
 (rho, lambda) x condition, with the same metric columns as src/run.py. Each row's rho_um and
 axlambda_um are read from the model that produced it (see run_scene).
 
