@@ -175,7 +175,6 @@ simulation of image contrast only; it has not been tested with implant users.
   between darker and brighter than their surroundings.
 - **rho/lambda, edge-band width and anti-aliasing are placeholders**
   (PLACEHOLDER: confirm with mentor).
-- In Fig 4, a few curb intervals run past the top of the plot.
 
 ## Open questions
 

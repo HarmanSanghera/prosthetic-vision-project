@@ -49,3 +49,24 @@ def test_bootstrap_median_and_writable_guard():
     assert med == 3 and n == 5 and lo <= med <= hi
     with pytest.raises(ValueError):
         _check_writable(PROTECTED / "x.csv")
+
+
+def test_fig4_axis_fits_every_interval_up_to_the_cap():
+    from src.survival import Y_CAP, y_top
+    assert y_top([0.5, 0.9]) == 1.2                       # at least room for the 1.0 line
+    assert y_top([0.8, 1.54]) == pytest.approx(1.6)       # run v3's largest end fits
+    assert y_top([1.0, 1.54, np.nan]) == pytest.approx(1.6)
+    assert y_top([0.8, 9.0]) == Y_CAP                     # extreme ends are clipped instead
+
+
+def test_fig4_marks_clipped_intervals(tmp_path):
+    import itertools
+    from src.survival import GROUPS, IMPLANTS, figure
+    rows = [dict(metric="survival_log_contrast", model=m, condition=c, implant=i, category=g,
+                 median=0.8, ci_low=0.5, ci_high=9.0 if g == "curb_crossing" else 1.1,
+                 n_photos=3)
+            for m, c, i, g in itertools.product(["scoreboard", "axonmap"], ["gray", "edges"],
+                                                IMPLANTS, GROUPS)]
+    out = tmp_path / "fig4.png"
+    figure(pd.DataFrame(rows), out)
+    assert out.stat().st_size > 10_000

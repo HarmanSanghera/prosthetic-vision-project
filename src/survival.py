@@ -104,6 +104,10 @@ def figure(summary, out):
                          "grid.linewidth": 0.6, "axes.axisbelow": True, "text.color": ink,
                          "axes.titlesize": 11, "axes.titleweight": "bold"})
     s = summary[summary.metric == "survival_log_contrast"]
+    shown = s[s.condition.isin(["gray", "edges"])]
+    top = y_top(shown.ci_high)
+    clip_note = (f" Arrows: interval clipped at {top:.1f}; its upper end is printed."
+                 if (shown.ci_high > top).any() else "")
     fig, axes = plt.subplots(2, 2, figsize=(11, 7.8), sharey=True)
     for r, model in enumerate(["scoreboard", "axonmap"]):
         for c, cond in enumerate(["gray", "edges"]):
@@ -113,15 +117,22 @@ def figure(summary, out):
                 t = s[(s.model == model) & (s.condition == cond) & (s.category == g)]
                 t = t.set_index("implant").reindex(list(IMPLANTS))   # missing implant -> gap
                 xs = np.arange(3) + (k - 1.5) * 0.07
-                ax.errorbar(xs, t["median"], yerr=[t["median"] - t.ci_low, t.ci_high - t["median"]],
+                hi = t.ci_high.clip(upper=top)                # clipped ends get a marker
+                ax.errorbar(xs, t["median"], yerr=[t["median"] - t.ci_low, hi - t["median"]],
                             color=col[g], marker=mark[g], ms=8, lw=2, elinewidth=1, capsize=0,
                             mec="white", mew=1.2, label=label[g])
+                for x, h in zip(xs, t.ci_high):
+                    if np.isfinite(h) and h > top:
+                        ax.annotate(f"\u2191 {h:.2f}", (x, top), xytext=(0, -2),
+                                    textcoords="offset points", ha="center", va="top",
+                                    fontsize=7, color=ink, zorder=5,
+                                    bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none"))
             ax.set_xticks(range(3), [f"{N_ELECTRODES[i]} el." for i in IMPLANTS])
             ax.set_xlim(-0.3, 2.3)
             ax.set_title(f"{model} model, {cond} input")
             if c == 0:
                 ax.set_ylabel("survival = percept / input log contrast")
-            ax.set_ylim(bottom=0)
+            ax.set_ylim(0, top)
     axes[0, 0].annotate("1 = all input contrast kept", (-0.27, 1), xytext=(0, 4),
                         textcoords="offset points", ha="left", fontsize=8, color=ink2)
     h, lab = axes[0, 0].get_legend_handles_labels()
@@ -133,10 +144,23 @@ def figure(summary, out):
              "bootstrap interval. "
              "rho = 150 um, lambda = 500 um (PLACEHOLDER: confirm with mentor).\n'highlight' "
              "is omitted: its input has no contrast outside the feature, so survival is "
-             "undefined.", fontsize=8, color=ink2)
+             "undefined." + clip_note, fontsize=8, color=ink2)
     fig.tight_layout(rect=(0, 0.04, 1, 0.92))
     save_figure(fig, out, dpi=150)
     plt.close(fig)
+
+
+Y_CAP = 3.0          # fig 4's y axis grows to fit every interval, up to this value
+
+
+def y_top(ci_high, cap=Y_CAP):
+    """Top of fig 4's y axis: the next 0.2 step above the highest interval end (at least
+    1.2, so the 'all kept' line has room), but never above cap; ends above cap are clipped
+    and labelled in the figure."""
+    h = np.asarray(ci_high, dtype=float)
+    h = h[np.isfinite(h)]
+    want = float(np.ceil((h.max() + 0.05) * 5) / 5) if h.size else 1.2
+    return min(max(1.2, want), cap)
 
 
 def _photos_per_group(s):

@@ -1,0 +1,30 @@
+# Decisions log: run v3 follow-up (overnight, 2026-12-25)
+
+Decisions made while working without check-ins. Each one lists the options, what I picked
+and why, judged against the research question (which settings keep navigation features
+detectable) and the conventions in METRICS.md, RESULTS_v2.md and RESULTS_v3.md.
+
+**Stops / unresolved errors:** none.
+
+## Task 1: Fig 4 clipped curb intervals
+
+**D1. How to stop clipping.**
+Options: (a) extend the y axis to fit every interval; (b) keep the old axis and mark clipped
+ends; (c) both: extend up to a cap, then mark anything above it.
+Picked (c). In run v3 the largest upper end is 1.54 (axon map, edges, 240 el., curbs), so the
+axis now goes to 1.6 and nothing is clipped. Hiding the interval would hide that the curb
+results are the least certain, which matters to the "which features stay detectable" question.
+The cap (3.0) stops one extreme photo set in a future run from squashing the whole figure;
+any end above it is clipped with an arrow and its value printed, and the footer says so.
+Tested in `tests/test_survival.py`.
+
+**D2. Regenerate fig 4 only.** Options: rerun `src.survival.main` (rewrites all SURVIVAL_*
+CSVs) or call `survival.figure` on the existing `SURVIVAL_summary_v3.csv`. Picked the second:
+the numbers stay byte-identical; only the picture changes. The copy in
+`results/run_v3/figures_v3/` was updated.
+
+**D3. Run v2's fig 4 has the same clipping (largest end 1.69)** but `results/run_v2/` is frozen,
+so it is left as published.
+
+**D4.** Removed the "Fig 4 intervals run past the top" line from RESULTS_v3.md limitations,
+since it is fixed.
