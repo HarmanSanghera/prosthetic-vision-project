@@ -19,6 +19,10 @@ kept, dotted line); lines are 95% intervals. With gray input, landmarks keep the
 and stairs the most (0.86). With edge input the four groups are close (0.78–0.87), and curbs
 & crossings have a very wide interval (0.47–1.54).*
 
+For a side-by-side comparison with the practice run and run v2, a
+"held / weaker / no longer holds / new" table for each finding and the run v4 checklist, see
+[RUNS_COMPARISON.md](RUNS_COMPARISON.md) (fig 6).
+
 ## What changed from v2
 
 - **60 new photos (batch 2), 15 per group**, from Open Images V7 (CC BY 2.0). Run v3 has 120

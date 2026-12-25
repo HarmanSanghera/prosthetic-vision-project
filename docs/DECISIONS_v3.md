@@ -117,3 +117,31 @@ caveat, and pairs each claim with the numbers behind it from RESULTS_v2.md / RES
 The only number not already in RESULTS_v3.md (62–69% per model and input for the electrode
 gain) comes from `results/run_v3/RUN_v3.csv` (axon map edges 62%, axon map gray 64%,
 scoreboard edges 67%, scoreboard gray 69%).
+
+## Task 6: RUNS_COMPARISON.md
+
+**D20. Practice run numbers.** Options: leave the practice run out of the findings table, or
+show its numbers marked "context only". Picked the second, using only the two numbers
+RESULTS_v2.md already gives (median contrast 0.27 / 0.32; 72% electrode gain) plus counts
+from `results/practice_run_v1/` (270 rows, 15 masks, 2 masks over half the footprint). Its
+groups (opening / edge / obstacle) differ from later runs, so no group findings are compared.
+
+**D21. Values not recorded anywhere** are written as "not recorded" rather than estimated:
+practice-run time and practice mask sources. Run v2's time is the "about 1 hour" sweep from
+RESULTS_v2.md; run v3's is the "about 2.5 hours" in RESULTS_v3.md.
+
+**D22. Status labels.** "Held" = same direction and similar size; "Weaker" = same direction
+but fewer settings or a group changed place in the headline setting; "No longer holds" =
+reversed or gone; "New" = first measured in v3. "Gray input: landmarks keep the least" is
+"Held, but weaker" (lowest in both headline settings, but 27/36 instead of 36/36 settings).
+
+**D23. Newer model in the v4 checklist.** Before naming one, I checked the installed
+pulse2percept (0.11.0): `BiphasicAxonMapModel` and `BiphasicScoreboardModel` exist in
+`pulse2percept.models.retina`. Listed only as a candidate to check; no code uses them.
+
+**D24. "Frame size"** in the checklist is tied to the 0.7–42% mask range and the 15 thin curb
+masks with no highlight edge-band value; the suggestion is a minimum mask size or similar
+framing, not a change to existing data.
+
+**D25. Links.** README Runs section (top line) and RESULTS_v3.md (just above "What changed from
+v2") both link RUNS_COMPARISON.md.

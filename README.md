@@ -59,6 +59,9 @@ Any file whose name contains `SYNTHETIC` / `synthetic` was generated in code for
 
 ## Runs
 
+How the runs compare, what held and what changed, and the run v4 checklist:
+[`RUNS_COMPARISON.md`](RUNS_COMPARISON.md).
+
 - **Run v3 (120 photos):** results and summary in [`RESULTS_v3.md`](RESULTS_v3.md), data in
   [`results/run_v3/`](results/run_v3/), on the `run-v3` branch. Adds lighting and weather
   (fig 5). To rerun: `python -m src.pipeline` (run, sweep, baseline, survival, figures 0–4,
