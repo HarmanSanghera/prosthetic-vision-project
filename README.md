@@ -55,6 +55,12 @@ results/      generated figures and tables
 Any file whose name contains `SYNTHETIC` / `synthetic` was generated in code for testing and is
 **not** real data.
 
+## Runs
+
+- **Run v2 (60 photos):** results and summary in [`RESULTS_v2.md`](RESULTS_v2.md), data in
+  [`results/run_v2/`](results/run_v2/), on the `run-v2` branch.
+- **Practice run:** the code and 10 practice scenes are tagged `practice-run-v1`.
+
 ## Project log
 
 ### 2026-11-27: Metrics declared, pipeline check on all 10 scenes
