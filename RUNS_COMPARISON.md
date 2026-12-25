@@ -83,7 +83,8 @@ are 95% bootstrap intervals.
   the headline setting.
 - **Partly held: landmarks keep the least with gray input.** They were lowest in both runs
   (0.61, 0.69) and in 27 of 36 settings in v3, but no longer in every setting. Openings are
-  lowest in the other 9. It's a tendency worth testing, not a settled result.
+  lowest in the other 9. At the axon map's 9 rho/lambda pairs (fig 7) landmarks are lowest in
+  8, and the gap widens as rho grows. It's a tendency worth testing, not a settled result.
 - **What did not change is still a confound.** Every curb mask in both runs was drawn by
   Claude, and most landmark masks come from Open Images outlines. Some "curb" or "landmark"
   effects may come from how the masks were drawn rather than from the feature.
@@ -96,9 +97,14 @@ are 95% bootstrap intervals.
 
 Each item is tied to a weakness the comparison showed.
 
-- [ ] **Settle rho/lambda with my mentor** before the run. *Weakness:* every survival and
-  group number is at placeholder rho = 150 µm, lambda = 500 µm, and the sweep shows rho
-  moves contrast more than any other setting (0.26 → 0.19).
+- [ ] **Settle rho/lambda with my mentor** before the run. *Weakness:* every headline
+  survival and group number is at placeholder rho = 150 µm, lambda = 500 µm, and rho moves
+  contrast more than any other setting (0.26 → 0.19). Fig 7 (run v3, axon map, 240 el.)
+  shows how much the headline depends on that choice. With gray input, landmarks keep 0.45–0.72
+  at rho 150 but 0.23–0.25 at rho 450, and openings 0.50–0.77 vs 0.24–0.28, while curbs stay
+  at 0.76–1.04. The gray ranking holds in 6 of 9 rho/lambda pairs (landmarks lowest in 8 of 9),
+  but the edge ranking takes six different orders in 9 pairs. Rho = 150 µm is the most
+  favourable case for openings and landmarks, so the headline numbers are a best case for them.
 - [ ] **One mask method for all groups**, or each method used across every group, plus an
   independent review of each mask. *Weakness:* curbs are 30/30 Claude-drawn and landmarks
   24/30 Open Images outlines, so mask method and group are mixed up.

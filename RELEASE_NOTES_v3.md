@@ -25,6 +25,10 @@ with very little.
   percept (lowest in 34 of 36 settings).
 - **More electrodes help a little (held):** 66% of cases gain contrast from 60 to 960
   electrodes (v2: 68%).
+- **Survival at every rho and lambda (new, fig 7):** with gray input, landmarks and openings
+  lose much more at wider spread (landmarks 0.45–0.72 at rho 150 vs 0.23–0.25 at rho 450;
+  axon map, 240 el.), while curbs stay at 0.76–1.04. Landmarks are lowest in 8 of 9 rho/lambda
+  pairs; with edge input the group order changes from pair to pair.
 - **Lighting and weather (new):** night photos keep 1.06 of their gray contrast vs 0.74 for
   day, only because they start with less (0.16 vs 0.31). Weather shows no clear pattern.
   Small, unbalanced groups (88 of 120 photos are daytime).

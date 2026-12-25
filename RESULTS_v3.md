@@ -108,6 +108,54 @@ photos of each group are in each cell:
 
 Full table (both models, all implants): [`results/run_v3/SURVIVAL_by_lighting_weather_v3.csv`](results/run_v3/SURVIVAL_by_lighting_weather_v3.csv).
 
+## Survival at each rho and lambda
+
+The headline numbers use one placeholder setting (rho = 150 µm, lambda = 500 µm). The sweep
+already holds survival at 3 rho × 3 lambda values, so fig 7 shows it for every pair. No
+simulation was rerun.
+
+![Fig 7](results/run_v3_by_rho/fig7_survival_by_rho.png)
+
+*Fig 7. Survival vs rho, one line per group; gray input left, edge input right; one row per
+lambda. Axon map, 240 electrodes, 30 photos per point. A photo's input contrast does not
+depend on rho, so within a group survival moves exactly with the contrast left in the
+percept.*
+
+Median survival, axon map, 240 electrodes, at rho 150 → 300 → 450 µm (range over the three
+lambda values in brackets):
+
+| Group | Gray input | Edge input |
+|---|---|---|
+| Openings | 0.50–0.77 → 0.44–0.54 → 0.24–0.28 | 0.67–0.83 → 0.69–0.75 → 0.72–0.76 |
+| Curbs & crossings | 0.76–0.87 → 0.87–1.04 → 0.80–0.85 | 0.77–1.20 → 0.73–0.98 → 0.78–0.79 |
+| Stairs | 0.84–0.85 → 0.71–0.79 → 0.61–0.62 | 0.83–0.88 → 0.80–0.82 → 0.72–0.77 |
+| Landmarks | 0.45–0.72 → 0.38–0.47 → 0.23–0.25 | 0.69–0.80 → 0.68–0.75 → 0.67–0.68 |
+
+- **With gray input, survival depends strongly on rho for openings and landmarks** (e.g.
+  landmarks 0.63 → 0.23 at lambda 750, interval at rho 450: 0.12–0.40), less for stairs
+  (0.85 → 0.61), and **not for curbs & crossings** (0.76–1.04 throughout). Percept contrast
+  tells the same story: landmarks drop from 0.17–0.23 to 0.06–0.09, while curbs stay at
+  0.19–0.25.
+- **With edge input, rho matters much less** (every group's median stays between 0.67 and
+  1.20, and most move by less than 0.15).
+- **Gray-input ranking across the 9 rho/lambda pairs:** landmarks are lowest in 8 of 9
+  (openings in the other), and curbs & crossings are highest in 7 of 9. Stairs are highest only at
+  rho 150 with lambda 250 or 750. The full order is the same in 6 of 9 pairs. The headline
+  setting gives stairs > curbs > openings > landmarks (0.86, 0.79, 0.76, 0.69), matching
+  rho 150 at lambda 250 and 750. At rho 300 and 450, curbs move to the top and the gap to
+  landmarks grows (0.80–0.85 vs 0.23–0.25 at rho 450).
+- **Edge-input ranking has no stable order:** six different orders in 9 pairs. Curbs are
+  highest in 6 and stairs in 3, and landmarks are lowest in 6. This fits the headline
+  setting, where the four groups are close (0.78–0.87). Curbs still have the least edge
+  contrast left in the percept in all 9 pairs (0.12–0.17).
+- **What this changes:** the headline rho = 150 µm is the most favourable rho for openings
+  and landmarks. At wider spread, landmarks keep about a quarter of their gray contrast, not
+  0.69. Which group "keeps the most" with gray input depends on rho.
+
+Table (all models, implants and settings):
+[`results/run_v3_by_rho/survival_by_rho.csv`](results/run_v3_by_rho/survival_by_rho.csv);
+script `src/survival_by_rho.py`.
+
 ## What these results could mean
 
 These are exploratory results from a contrast-only simulation with placeholder settings

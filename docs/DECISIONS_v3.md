@@ -179,3 +179,38 @@ RELEASE_NOTES_v2.md have no changes since 0578196. Nothing pushed, tagged or rel
 
 **D31. Not pushed, despite the standing "push each step" habit**, because tonight's brief said
 not to push, tag or release.
+
+## Part 1 (follow-up): survival at every rho and lambda (fig 7)
+
+**D32. Data source.** Only `results/run_v3/SURVIVAL_SWEEP_v3.csv` (frozen, read only); no
+simulation rerun. Bootstrap = `src.survival.bootstrap_median` (5000 resamples, seed 0), the
+same as every other interval in run v3.
+
+**D33. Output folder.** `results/run_v3_by_rho/` with `survival_by_rho.csv` and
+`fig7_survival_by_rho.png`. No change to `src/outputs.py` was needed: the folder name does not
+end in `_v3` and is not inside `results/run_v3/`. Tested that the new folder is allowed and that
+`results/run_v3/`, its figures folder, the source CSV and a `*_v3` file name inside the new
+folder are all refused. Checksums of `results/run_v3/` were identical before and after.
+
+**D34. Table scope.** Every group × input × model × implant × rho × lambda (288 rows), so other
+settings can be read without rerunning; the figure and the written answers use the requested
+setting (axon map, 240 el.). `n_photos` counts photos; `n_values` counts finite survival values
+(the same here, 30). `median_log_contrast` is the contrast left in the percept.
+
+**D35. Comparison with the headline.** The headline uses lambda = 500 µm, which is not on the
+sweep grid (250, 750, 1500), so the comparison is with the rho = 150 rows at the neighbouring
+lambdas and with `SURVIVAL_summary_v3.csv` (the main run), stated as such.
+
+**D36. "Rank" = median survival, highest first, per input × rho × lambda** (`rankings()` in the
+script). Ties did not occur at two decimals in the cases quoted.
+
+**D37. Figure layout.** 3 rows (lambda) × 2 columns (gray, edges), shared y axis grown to the
+largest interval end (1.8), groups offset slightly along rho so intervals don't overlap.
+Footer gives the placeholder setting and that lambda = 500 is off-grid. Group colours and
+markers match figs 0-6.
+
+**D38. Where it is written up.** RESULTS_v3.md (new section before "What these results could
+mean"), RUNS_COMPARISON.md (placeholder checklist item and the landmarks paragraph),
+RELEASE_NOTES_v3.md (one bullet), beyeler prep (summary, Q1, fig 7 replaces fig 5 in the
+top 3; fig 5 kept as a spare), because fig 7 shows most directly why the rho question to
+the mentor matters.
