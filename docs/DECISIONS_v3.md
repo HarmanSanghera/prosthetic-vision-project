@@ -104,3 +104,16 @@ refused, pipeline refuses tags v2 and v3 before running, default config is v4.
 
 pytest: 343 passed (3 warnings, all pre-existing library warnings).
 Task 4 changes no code, so its commit only records this check.
+
+## Task 5: "What these results could mean" in RESULTS_v3.md
+
+**D18. Placement.** Options: replace the existing "What this means for someone with an
+implant" section, or add a new section. Added a new section right after the lighting/weather
+results and kept the implant-user section, which answers a different question (practical use
+rather than what the data suggest).
+
+**D19. Wording.** Every point says "seems / may / could / probably", opens with the placeholder
+caveat, and pairs each claim with the numbers behind it from RESULTS_v2.md / RESULTS_v3.md.
+The only number not already in RESULTS_v3.md (62–69% per model and input for the electrode
+gain) comes from `results/run_v3/RUN_v3.csv` (axon map edges 62%, axon map gray 64%,
+scoreboard edges 67%, scoreboard gray 69%).

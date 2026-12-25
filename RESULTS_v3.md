@@ -104,6 +104,36 @@ photos of each group are in each cell:
 
 Full table (both models, all implants): [`results/run_v3/SURVIVAL_by_lighting_weather_v3.csv`](results/run_v3/SURVIVAL_by_lighting_weather_v3.csv).
 
+## What these results could mean
+
+These are exploratory results from a contrast-only simulation with placeholder settings
+(rho = 150 µm and lambda = 500 µm in the main run; PLACEHOLDER: confirm with mentor). They
+suggest where to look next. They do not show what an implant user would see.
+
+- **Wider phosphene spread seems to cost contrast consistently.** Contrast fell as rho grew
+  in both runs (0.26 → 0.17 in v2, 0.26 → 0.19 in v3) and in both photo batches. This is the
+  most stable pattern so far. If it holds with fitted parameters, phosphene spread may matter
+  as much as electrode count for keeping features detectable.
+- **Group rankings moved when the photos doubled, so photo choice may matter about as much as
+  feature type.** The full gray-input ordering held in 36 of 36 settings in v2 but 23 of 36 in
+  v3. With edge input, curbs went from keeping the smallest share (0.48) to an ordinary
+  share (0.80). That change came from the new curb photos, which start with more edge
+  contrast (0.34 vs 0.12). With 15–30 photos per group, a group's result may say as much
+  about which photos were picked as about the feature itself.
+- **More electrodes probably help most photos, but not all.** 66% of photo × model × input
+  combinations had more contrast at 960 than at 60 electrodes (62–69% depending on model and
+  input). That leaves about a third with no gain. Resolution alone may not be enough for every
+  scene.
+- **Landmarks may be the features most at risk with plain gray input.** They kept the
+  smallest share in both runs (0.61 in v2, 0.69 in v3, axon map, 240 electrodes) and were
+  lowest in 27 of 36 sweep settings in v3. This could make them a good target for
+  preprocessing beyond plain gray.
+- **Night "survival" looks high only because night photos start with little contrast.**
+  Night photos kept 1.06 of their gray contrast against 0.74 for day, but they start with
+  about half the input contrast (0.16 vs 0.31) and end with less in the percept (0.15 vs
+  0.22). Low-light scenes may be the hardest case, and survival on its own can hide that, so
+  it should be read together with the contrast left in the percept.
+
 ## Methods at a glance
 
 | | |
