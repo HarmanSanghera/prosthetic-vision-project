@@ -3,7 +3,8 @@
 Every script that writes results uses this module, so the rules live in one place:
 
 * RUN_TAG names the current run ("v3"). Output files are RUN_<tag>.csv,
-  SWEEP_rho_lambda_<tag>.csv, BASELINE_<tag>.csv, SURVIVAL_*_<tag>.csv and figures in
+  SWEEP_rho_lambda_<tag>.csv, BASELINE_<tag>.csv, SURVIVAL_*_<tag>.csv (including
+  SURVIVAL_by_lighting_weather_<tag>.csv) and figures in
   results/figures_<tag>/.
 * check_writable refuses any path inside results/run_v2/ or results/practice_run_v1/, any
   file whose name ends in _v2 (e.g. RUN_v2.csv), and any project folder whose name ends in
@@ -35,6 +36,7 @@ def output_paths(tag=RUN_TAG, results=RESULTS):
         "survival_run": results / f"SURVIVAL_RUN_{tag}.csv",
         "survival_sweep": results / f"SURVIVAL_SWEEP_{tag}.csv",
         "survival_summary": results / f"SURVIVAL_summary_{tag}.csv",
+        "lighting_weather": results / f"SURVIVAL_by_lighting_weather_{tag}.csv",
         "figures": results / f"figures_{tag}",
     }
 

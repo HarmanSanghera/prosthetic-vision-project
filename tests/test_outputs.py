@@ -12,7 +12,8 @@ def test_output_paths_use_the_run_tag():
     assert {k: v.name for k, v in p.items()} == {
         "run": "RUN_v3.csv", "sweep": "SWEEP_rho_lambda_v3.csv", "baseline": "BASELINE_v3.csv",
         "survival_run": "SURVIVAL_RUN_v3.csv", "survival_sweep": "SURVIVAL_SWEEP_v3.csv",
-        "survival_summary": "SURVIVAL_summary_v3.csv", "figures": "figures_v3"}
+        "survival_summary": "SURVIVAL_summary_v3.csv",
+        "lighting_weather": "SURVIVAL_by_lighting_weather_v3.csv", "figures": "figures_v3"}
     assert all(v.parent == RESULTS for v in p.values())
 
 

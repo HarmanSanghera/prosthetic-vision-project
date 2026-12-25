@@ -6,6 +6,8 @@ Steps, in order (outputs named with the run tag from src/outputs.py, currently v
   3. baseline  src.baseline  -> results/BASELINE_<tag>.csv
   4. survival  src.survival  -> results/SURVIVAL_{RUN,SWEEP,summary}_<tag>.csv + fig 4
   5. figures   src.figures_v2 -> results/figures_<tag>/fig0-fig3
+  6. lighting_weather  src.lighting_weather -> results/SURVIVAL_by_lighting_weather_<tag>.csv
+                       + results/figures_<tag>/fig5
 
 Picking up after an interruption: a step whose outputs all exist is skipped, so rerunning
 the same command continues where it stopped. Outputs are written atomically (src/outputs.py),
@@ -34,6 +36,7 @@ from src.sweep import LAMBDAS_UM, RHOS_UM, run_sweep
 from src.outputs import RESULTS, RUN_TAG, check_writable, output_paths   # noqa: E402
 import src.figures_v2 as figures                          # noqa: E402
 import src.survival as survival                           # noqa: E402
+import src.lighting_weather as lighting_weather           # noqa: E402
 
 FIGURE_NAMES = ("fig0_headline.png", "fig1_log_contrast_by_group_implant.png",
                 "fig2_rho_lambda_effect.png", "fig3_group_ranking_across_sweep.png")
@@ -85,6 +88,9 @@ def build_steps(cfg):
              lambda: survival.main(cfg.results, cfg.tag)),
         Step("figures", [p["figures"] / n for n in FIGURE_NAMES],
              lambda: figures.make_all(cfg.results, p["figures"], cfg.tag)),
+        Step("lighting_weather",
+             [p["lighting_weather"], p["figures"] / lighting_weather.FIGURE_NAME],
+             lambda: lighting_weather.run(cfg.results, cfg.tag)),
     ]
 
 

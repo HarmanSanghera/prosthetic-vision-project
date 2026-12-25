@@ -29,8 +29,8 @@ and stairs the most (0.86). With edge input the four groups are close (0.78–0.
 - **Code and settings are unchanged otherwise:** same implants, models, conditions, metrics,
   rho/lambda sweep and placeholders. Check: for the 60 batch-1 photos, every v3 row in the
   main run and the sweep matches v2 exactly, except curbs_crossings_16.
-- **One command runs everything** (`python -m src.pipeline`), and a new module adds the
-  lighting/weather breakdown (`python -m src.lighting_weather`, fig 5).
+- **One command runs everything** (`python -m src.pipeline`), including the new
+  lighting/weather breakdown (`src/lighting_weather.py`, fig 5) as step 6.
 
 ## Key findings: do the v2 findings still hold?
 
@@ -192,8 +192,7 @@ simulation of image contrast only; it has not been tested with implant users.
 ## Reproduce
 
 ```bash
-python -m src.pipeline              # run, sweep, baseline, survival, figures 0-4 (~2.5 h)
-python -m src.lighting_weather      # lighting/weather table and fig 5
+python -m src.pipeline    # run, sweep, baseline, survival, figures 0-4, lighting/weather + fig 5 (~2.5 h)
 ```
 
 All numbers come from the CSVs in [`results/run_v3/`](results/run_v3/).

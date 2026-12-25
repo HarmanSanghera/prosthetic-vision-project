@@ -12,7 +12,7 @@ from skimage.io import imsave
 from src import pipeline
 from src.pipeline import Config, PipelineError, run_pipeline
 
-STEPS = ["run", "sweep", "baseline", "survival", "figures"]
+STEPS = ["run", "sweep", "baseline", "survival", "figures", "lighting_weather"]
 
 
 @pytest.fixture
@@ -47,12 +47,12 @@ def test_pipeline_runs_all_steps_then_skips_then_forces(tiny):
     lines = []
     report = run_pipeline(tiny, out=lines.append)
     assert _status(report) == [(s, "ran") for s in STEPS]
-    assert lines[0] == "[1/5] run: running ..."
-    assert any(l.startswith("[5/5] figures: done in ") for l in lines)
+    assert lines[0] == "[1/6] run: running ..."
+    assert any(l.startswith("[5/6] figures: done in ") for l in lines)
     for key, path in tiny.paths.items():
         assert path.exists(), key
         assert "synthetic" in path.name
-    assert len(list(tiny.paths["figures"].glob("*.png"))) == 5
+    assert len(list(tiny.paths["figures"].glob("*.png"))) == 6
     run = pd.read_csv(tiny.paths["survival_run"])
     assert set(run.scene) == {"SYNTHETIC_pipeline_door"} and len(run) == 2 * 3   # 2 models x 3 conds
     assert run[["batch", "lighting", "weather"]].iloc[0].astype(str).tolist() == ["9", "day", "clear"]
@@ -71,7 +71,8 @@ def test_pipeline_resumes_after_interruption(tiny):
     report = run_pipeline(tiny, out=lambda _: None)
     # run and sweep are kept; baseline reruns, and so does everything after it
     assert _status(report) == [("run", "skipped"), ("sweep", "skipped"), ("baseline", "ran"),
-                               ("survival", "ran"), ("figures", "ran")]
+                               ("survival", "ran"), ("figures", "ran"),
+                               ("lighting_weather", "ran")]
 
 
 def test_pipeline_stops_with_a_clear_message(tiny, monkeypatch):
@@ -82,7 +83,7 @@ def test_pipeline_stops_with_a_clear_message(tiny, monkeypatch):
     with pytest.raises(PipelineError) as err:
         run_pipeline(tiny, out=lines.append)
     assert err.value.step == "baseline"
-    assert any("[3/5] baseline: FAILED" in l and "baseline exploded" in l for l in lines)
+    assert any("[3/6] baseline: FAILED" in l and "baseline exploded" in l for l in lines)
     assert tiny.paths["run"].exists() and tiny.paths["sweep"].exists()   # earlier steps kept
     assert not tiny.paths["survival_run"].exists()                       # later steps not run
 
@@ -106,3 +107,17 @@ def test_pipeline_refuses_frozen_v2_names_before_running(tmp_path, monkeypatch):
     assert err.value.step == "setup" and isinstance(err.value.cause, ValueError)
     assert lines[0].startswith("not starting: refusing to write")
     assert not list(tmp_path.iterdir())
+
+
+def test_lighting_weather_step_writes_fig5_and_reruns_alone(tiny):
+    lines = []
+    run_pipeline(tiny, out=lines.append)
+    assert any(l.startswith("[6/6] lighting_weather: done in ") for l in lines)
+    table = pd.read_csv(tiny.paths["lighting_weather"])
+    assert set(table.factor) == {"lighting", "weather"} and (table.n_photos == 1).all()
+    fig5 = tiny.paths["figures"] / "fig5_survival_by_lighting_weather.png"
+    assert fig5.exists()
+    fig5.unlink()                                             # as if stopped during step 6
+    report = run_pipeline(tiny, out=lambda _: None)
+    assert _status(report) == [(s, "skipped") for s in STEPS[:-1]] + [("lighting_weather", "ran")]
+    assert fig5.exists()

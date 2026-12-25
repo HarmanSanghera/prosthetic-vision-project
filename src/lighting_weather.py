@@ -1,6 +1,7 @@
 """Survival by lighting and weather (new in run v3).
 
 Run from the project root (after src.survival):   python -m src.lighting_weather
+(also step 6 of python -m src.pipeline)
 
 Reads (never modifies):  results/SURVIVAL_RUN_<tag>.csv
 Writes:  results/SURVIVAL_by_lighting_weather_<tag>.csv
@@ -111,18 +112,27 @@ def figure(summary, out, model="axonmap", implant="medium"):
     plt.close(fig)
 
 
+FIGURE_NAME = "fig5_survival_by_lighting_weather.png"
+
+
+def run(results=RESULTS, tag=RUN_TAG):
+    """Read SURVIVAL_RUN_<tag>.csv, write the lighting/weather table and fig 5."""
+    paths = output_paths(tag, results)
+    summary = summarize(pd.read_csv(paths["survival_run"]))
+    save_csv(summary, paths["lighting_weather"])
+    figure(summary, paths["figures"] / FIGURE_NAME)
+    return summary
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--tag", default=RUN_TAG)
     p.add_argument("--data", default=str(RESULTS))
     a = p.parse_args(argv)
+    summary = run(a.data, a.tag)
     paths = output_paths(a.tag, a.data)
-    summary = summarize(pd.read_csv(paths["survival_run"]))
-    csv = paths["survival_run"].parent / f"SURVIVAL_by_lighting_weather_{a.tag}.csv"
-    save_csv(summary, csv)
-    fig = paths["figures"] / "fig5_survival_by_lighting_weather.png"
-    figure(summary, fig)
-    print(f"saved {csv.name} ({len(summary)} rows), {paths['figures'].name}/{fig.name}")
+    print(f"saved {paths['lighting_weather'].name} ({len(summary)} rows), "
+          f"{paths['figures'].name}/{FIGURE_NAME}")
 
 
 if __name__ == "__main__":

@@ -28,3 +28,21 @@ so it is left as published.
 
 **D4.** Removed the "Fig 4 intervals run past the top" line from RESULTS_v3.md limitations,
 since it is fixed.
+
+## Task 2: lighting/weather as pipeline step 6
+
+**D5. Where the step's outputs are defined.** Options: hard-code the CSV name in
+`src/lighting_weather.py` (as before) or add it to `output_paths` in `src/outputs.py`. Picked
+`output_paths` (key `lighting_weather`), so the frozen-run check, the pipeline's skip rule
+and future tags all see it in one place, like every other output.
+
+**D6. Step outputs = table + fig 5.** The step counts as done only if both exist; if either is
+missing it reruns. It runs after `figures` (step 5) because it only needs SURVIVAL_RUN, and
+appending keeps steps 1-5 numbered as before. Same skip-if-done, run-everything-after and
+`--force` rules as the other steps (no special cases).
+
+**D7. Checked on the real v3 results:** `python -m src.pipeline` skipped all 6 steps and left
+every v3 CSV and figure byte-identical (md5 before/after).
+
+**D8.** README and RESULTS_v3.md "Reproduce" now say one command does everything, instead of
+listing `python -m src.lighting_weather` separately.

@@ -61,9 +61,9 @@ Any file whose name contains `SYNTHETIC` / `synthetic` was generated in code for
 
 - **Run v3 (120 photos):** results and summary in [`RESULTS_v3.md`](RESULTS_v3.md), data in
   [`results/run_v3/`](results/run_v3/), on the `run-v3` branch. Adds lighting and weather
-  (fig 5). To rerun: `python -m src.pipeline` (run, sweep, baseline, survival, figures 0–4;
-  finished steps are skipped, so rerunning after an interruption picks up where it stopped;
-  `--force` redoes everything), then `python -m src.lighting_weather` (fig 5). Frozen
+  (fig 5). To rerun: `python -m src.pipeline` (run, sweep, baseline, survival, figures 0–4,
+  lighting/weather and fig 5; finished steps are skipped, so rerunning after an
+  interruption picks up where it stopped; `--force` redoes everything). Frozen
   earlier runs (`results/run_v2/`, `results/practice_run_v1/`, any `*_v2` file) are never
   written to.
 - **Run v2 (60 photos):** results and summary in [`RESULTS_v2.md`](RESULTS_v2.md), data in
